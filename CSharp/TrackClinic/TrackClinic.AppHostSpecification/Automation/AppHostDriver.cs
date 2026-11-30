@@ -1,12 +1,11 @@
 using System.Diagnostics;
 using Aspire.Hosting;
-using Aspire.Hosting.ApplicationModel;
 using Aspire.Hosting.Testing;
 using AwesomeAssertions.Extensions;
-using Core.Maybe;
 using Flurl.Http;
 using ServiceSpecificationBuildingBlocks.Operations;
 using ServiceSpecificationBuildingBlocks.Zipkin;
+using TrackClinic.AppHost;
 
 namespace TrackClinic.AppHostSpecification.Automation;
 
@@ -83,15 +82,7 @@ public class AppHostDriver : IAsyncDisposable
     var cancellationToken = cancellationTokenSource.Token;
 
     var builder = await DistributedApplicationTestingBuilder
-      .CreateAsync<Program>(["DcpPublisher:RandomizePorts=false"], cancellationToken); //bug maybe the ports CAN be randomized
-    builder.Configuration["DcpPublisher:RandomizePorts"] = "false"; //bug why twice?
-    ConfigureFixedPorts(builder.Resources);
-    builder.Eventing.Subscribe<BeforeStartEvent>((@event, _) =>
-    {
-      ConfigureFixedPorts(@event.Model.Resources);
-      return Task.CompletedTask;
-    });
-
+      .CreateAsync<Program>(cancellationToken);
     var application = await builder.BuildAsync(cancellationToken);
     return new AppHostDriver(application, cancellationTokenSource);
   }
@@ -157,26 +148,4 @@ public class AppHostDriver : IAsyncDisposable
     }
   }
 
-  private static void ConfigureFixedPorts(IResourceCollection resources)
-  {
-    //bug really? This is probably for metrics
-    SetEndpointPort(resources, "TrackClinicService", 5168);
-    SetEndpointPort(resources, "DemoUi", 5138);
-    SetEndpointPort(resources, "keycloak", 8080);
-    SetEndpointPort(resources, "prometheus", 9090);
-    SetEndpointPort(resources, "zipkin", 9411);
-    SetEndpointPort(resources, "grafana", 3000);
-  }
-
-  private static void SetEndpointPort(IResourceCollection resources, string resourceName, int port)
-  {
-    var resource = resources.FirstOrDefault(r => r.Name == resourceName).ToMaybe();
-    var endpoint = resource.SelectMany(r =>
-      r.Annotations.OfType<EndpointAnnotation>().FirstOrDefault(e => e.Name == "http").ToMaybe());
-
-    if (endpoint.HasValue)
-    {
-      endpoint.Value().Port = port;
-    }
-  }
 }

@@ -3,8 +3,8 @@ global:
 
 scrape_configs:
   - job_name: 'track-clinic'
-    static_configs:
-      - targets: ['host.docker.internal:5168']
+    file_sd_configs:
+      - files: ['/etc/prometheus/targets/track-clinic.json']
   - job_name: 'demo-ui'
-    static_configs:
-      - targets: ['host.docker.internal:5138']
+    file_sd_configs:
+      - files: ['/etc/prometheus/targets/demo-ui.json']

@@ -1,3 +1,9 @@
+using System.Text.Json;
+using AtmaFileSystem;
+using AtmaFileSystem.IO;
+
+namespace TrackClinic.AppHost;
+
 public partial class Program
 {
   public static void Main(string[] args)
@@ -11,10 +17,10 @@ public partial class Program
     var metadata = ReferenceExpression.Create($"{authority}/.well-known/openid-configuration");
 
     var zipkin = CreateZipkinOtel(builder);
-    var prometheus = CreatePrometheus(builder);
-    var grafana = CreateGrafana(builder, prometheus, zipkin);
     var trackClinic = CreateTrackClinic(builder, zipkin, keycloak, authority, metadata);
     var demoUi = CreateDemoUi(builder, trackClinic, zipkin, authority, metadata, realm, keycloak);
+    var prometheus = CreatePrometheus(builder, trackClinic, demoUi);
+    var grafana = CreateGrafana(builder, prometheus, zipkin);
 
     builder.Build().Run();
   }
@@ -37,12 +43,45 @@ public partial class Program
       .WaitFor(keycloak);
   }
 
-  private static IResourceBuilder<ContainerResource> CreatePrometheus(IDistributedApplicationBuilder builder)
+  private static IResourceBuilder<ContainerResource> CreatePrometheus(
+    IDistributedApplicationBuilder builder,
+    IResourceBuilder<ProjectResource> trackClinic,
+    IResourceBuilder<ProjectResource> demoUi)
   {
+    var targetsDirectory = AtmaFileSystem.IO.TempDirectory.CreateTempSubdirectory(
+      "trackclinic-prometheus-targets-");
+
+    var trackClinicFile = FileName.Value("track-clinic.json");
+    var demoUiFile = FileName.Value("demo-ui.json");
+
+    var targetFiles = new Dictionary<string, FileName>
+    {
+      [trackClinic.Resource.Name] = trackClinicFile,
+      [demoUi.Resource.Name] = demoUiFile
+    };
+
+    targetsDirectory.Add(trackClinicFile).WriteAllText("[]");
+    targetsDirectory.Add(demoUiFile).WriteAllText("[]");
+
+    builder.Eventing.Subscribe<ResourceEndpointsAllocatedEvent>(async (@event, _) =>
+    {
+      if (!targetFiles.TryGetValue(@event.Resource.Name, out var fileName) ||
+          @event.Resource is not IResourceWithEndpoints resource)
+      {
+        return;
+      }
+
+      var endpoint = resource.GetEndpoint("http");
+      var target = $"host.docker.internal:{new Uri(endpoint.Url).Port}";
+      var targets = new[] { new { targets = new[] { target } } };
+      await targetsDirectory.Add(fileName).WriteAllTextAsync(JsonSerializer.Serialize(targets), _);
+    });
+
     return builder.AddContainer("prometheus", "prom/prometheus", "latest")
       .WithHttpEndpoint(targetPort: 9090, name: "http")
       .WithHttpHealthCheck("/-/healthy")
-      .WithBindMount(Path.Combine("..", "prometheus.yml"), "/etc/prometheus/prometheus.yml");
+      .WithBindMount(Path.Combine("..", "prometheus.yml"), "/etc/prometheus/prometheus.yml")
+      .WithBindMount(targetsDirectory.ToString(), "/etc/prometheus/targets");
   }
 
   private static IResourceBuilder<ContainerResource> CreateZipkinOtel(IDistributedApplicationBuilder builder)
@@ -63,8 +102,6 @@ public partial class Program
       .WithEnvironment("GF_AUTH_ANONYMOUS_ORG_ROLE", "Admin")
       .WithEnvironment("PROMETHEUS_URL", prometheus.GetEndpoint("http"))
       .WithEnvironment("ZIPKIN_URL", zipkin.GetEndpoint("http"))
-      .WithReference(prometheus.GetEndpoint("http")) //bug needed?
-      .WithReference(zipkin.GetEndpoint("http")) //bug needed?
       .WithHttpHealthCheck("/api/health")
       .WaitFor(prometheus)
       .WaitFor(zipkin);

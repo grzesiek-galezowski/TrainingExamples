@@ -6,7 +6,7 @@ namespace DemoUiServiceSpecification;
 
 public class RunningScenariosSpecification
 {
-  [Test] // bug sometimes passes sometimes fails, needs to be investigated
+  [Test]
   public async Task ShouldCallTrackClinicEndpointsWhenExecutingSingleScenario()
   {
     // GIVEN

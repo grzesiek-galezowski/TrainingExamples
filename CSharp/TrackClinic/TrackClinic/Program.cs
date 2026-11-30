@@ -72,7 +72,8 @@ public class Program
         .WithSummary("Creates a new song project")
         .WithDescription("Initializes a new song project for the specified artist with the given title.")
         .Produces(StatusCodes.Status201Created)
-        .Produces(StatusCodes.Status400BadRequest).RequireAuthorization(AuthorizationConfiguration.DefaultPolicyName);
+        .Produces(StatusCodes.Status400BadRequest)
+        .RequireAuthorization(AuthorizationConfiguration.DefaultPolicyName);
       
       app.MapGet(
           "api/v1/artists/{artistName}/songs/{songName}",
@@ -88,7 +89,8 @@ public class Program
         .WithSummary("Gets details of a song project")
         .WithDescription("Retrieves the full details of a specific song project, including milestones and timeline.")
         .Produces<SongDetailsDto>()
-        .Produces(StatusCodes.Status404NotFound).RequireAuthorization(AuthorizationConfiguration.DefaultPolicyName);
+        .Produces(StatusCodes.Status404NotFound)
+        .RequireAuthorization(AuthorizationConfiguration.DefaultPolicyName);
 
       await app.RunAsync();
     }
