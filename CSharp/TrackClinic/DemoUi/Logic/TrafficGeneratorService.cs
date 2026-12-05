@@ -25,7 +25,7 @@ public class TrafficGeneratorService : IAsyncDisposable
       _trafficMetrics,
       _trafficLogs,
       _logger);
-    _statsTask = new TrafficStatsTask(
+    _statsTask = new TrafficStatsTask( //bug extract
       _logger,
       () => _stateChangeObserver,
       () => _trafficMetrics.CleanOldTimestamps());
@@ -33,13 +33,10 @@ public class TrafficGeneratorService : IAsyncDisposable
 
   public IReadOnlyList<TrafficLogItem> RecentLogs => _trafficLogs.GetLogItems();
 
-  public TrafficStats GetStats()
-  {
-    _trafficMetrics.CleanOldTimestamps();
-    return _trafficMetrics.CreateTrafficStats(
+  public TrafficStats GetStats() =>
+    _trafficMetrics.CreateTrafficStats(
       _continuousTask.IsRunning,
       _continuousTask.GetActiveConcurrency());
-  }
 
   public async Task<ScenarioExecutionResultDto> RunSingleScenario(SeededScenarioPreset seededScenarioPreset, CancellationToken cancellationToken)
   {

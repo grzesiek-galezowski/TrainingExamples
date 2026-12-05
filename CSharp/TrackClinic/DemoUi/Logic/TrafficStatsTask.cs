@@ -7,9 +7,6 @@ internal interface ITrafficStatsTask
 
 internal sealed class TrafficStatsTask : ITrafficStatsTask
 {
-  private readonly ILogger<TrafficGeneratorService> _logger;
-  private readonly Func<IStateChangeObserver> _getStateChangeObserver;
-  private readonly Action _cleanOldTimestamps;
   private readonly CancellationTokenSource _cancellationTokenSource = new();
   private readonly Task _task;
 
@@ -18,10 +15,6 @@ internal sealed class TrafficStatsTask : ITrafficStatsTask
     Func<IStateChangeObserver> getStateChangeObserver,
     Action cleanOldTimestamps)
   {
-    _logger = logger;
-    _getStateChangeObserver = getStateChangeObserver;
-    _cleanOldTimestamps = cleanOldTimestamps;
-
     _task = Task.Run(async () =>
     {
       using var periodicTimer = new PeriodicTimer(TimeSpan.FromSeconds(1));
@@ -31,15 +24,15 @@ internal sealed class TrafficStatsTask : ITrafficStatsTask
         {
           try
           {
-            _cleanOldTimestamps();
-            await _getStateChangeObserver().Refresh();
+            cleanOldTimestamps();
+            await getStateChangeObserver().Refresh();
           }
           catch (OperationCanceledException)
           {
           }
           catch (Exception ex)
           {
-            _logger.LogError(ex, "Error in stats refresh timer");
+            logger.LogError(ex, "Error in stats refresh timer");
           }
         }
       }

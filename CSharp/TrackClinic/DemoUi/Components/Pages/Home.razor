@@ -269,6 +269,8 @@
 </div>
 
 @code {
+
+  // before first page render, initialize the presenter with this page as the view
   protected override void OnInitialized()
   {
     Presenter.Initialize(this);
@@ -279,6 +281,7 @@
     Presenter.Dispose();
   }
 
+    // This method is called by the presenter whenever the state changes and the UI needs to be refreshed
   public async Task Refresh()
   {
     await InvokeAsync(StateHasChanged);

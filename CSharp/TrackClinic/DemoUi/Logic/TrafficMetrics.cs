@@ -11,11 +11,16 @@ public class TrafficMetrics
 
   public void CleanOldTimestamps()
   {
-    var cutoff = Stopwatch.GetTimestamp() - Stopwatch.Frequency; // 1 second ago
-    while (_requestTimestamps.TryPeek(out var timestamp) && timestamp < cutoff)
+    var cutoff = CalculateTimestampsCutoff();
+    while (ThereIsAnyTimestampBefore(cutoff))
     {
       _requestTimestamps.TryDequeue(out _);
     }
+  }
+
+  private bool ThereIsAnyTimestampBefore(long cutoff)
+  {
+    return _requestTimestamps.TryPeek(out var timestamp) && timestamp < cutoff;
   }
 
   public void Reset()
@@ -53,10 +58,21 @@ public class TrafficMetrics
       TotalRequests = totalReq,
       SuccessfulRequests = _aggregatedScenarioCounters.ReadSuccessfulRequests(),
       FailedRequests = _aggregatedScenarioCounters.ReadFailedRequests(),
-      CurrentRps = _requestTimestamps.Count,
+      CurrentRps = CalculateCurrentRps(),
       AverageLatencyMs = Math.Round(avgLatency, 1),
       IsContinuousRunning = continuousTaskIsRunning,
       ActiveConcurrency = activeConcurrency
     };
+  }
+
+  private int CalculateCurrentRps()
+  {
+    var cutoff = CalculateTimestampsCutoff();
+    return _requestTimestamps.Count(timestamp => timestamp >= cutoff);
+  }
+
+  private static long CalculateTimestampsCutoff()
+  {
+    return Stopwatch.GetTimestamp() - Stopwatch.Frequency;
   }
 }
