@@ -17,7 +17,7 @@ public class ServiceLogicRoot : IAsyncDisposable
   {
     _httpClient = ClientWithServiceDiscovery(
       appConfig.TrackClinic.BaseUrl,
-      TimeSpan.FromSeconds(appConfig.TrackClinic.TimeoutSeconds),
+      appConfig.TrackClinic.Timeout,
       serviceDiscoveryHttpMessageHandlerFactory);
     var trafficGeneratorService = new TrafficGeneratorService(
         new TrackClinicApiClient(

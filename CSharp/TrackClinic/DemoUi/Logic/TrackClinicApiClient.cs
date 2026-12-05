@@ -15,7 +15,7 @@ public class TrackClinicApiClient(
   DemoUiTelemetry telemetry)
 {
   private readonly string _baseUrl = appConfig.TrackClinic.BaseUrl.ToString();
-  private readonly TimeSpan _timeout = TimeSpan.FromSeconds(appConfig.TrackClinic.TimeoutSeconds);
+  private readonly TimeSpan _timeout = appConfig.TrackClinic.Timeout;
 
   public async Task<ScenarioExecutionResultDto> ExecuteScenarioAsync(
     string artist,

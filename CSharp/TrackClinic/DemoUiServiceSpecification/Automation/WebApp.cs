@@ -29,7 +29,7 @@ internal class WebApp : WebApplicationFactory<Program>
       ["OpenTelemetry:Endpoint"] = SharedZipkinInstance.GetOtlpHttpEndpoint(),
       ["OpenTelemetry:ScheduledDelayMilliseconds"] = "100",
       ["TrackClinic:BaseUrl"] = trackClinicBaseUrl,
-      ["TrackClinic:TimeoutSeconds"] = "15",
+      ["TrackClinic:Timeout"] = "00:00:15",
       ["Keycloak:Authority"] = SharedKeycloakInstance.GetAuthority(keycloakRealmName),
       ["Keycloak:MetadataAddress"] = SharedKeycloakInstance.GetMetadataAddress(keycloakRealmName),
       ["Keycloak:RequireHttpsMetadata"] = "false",
