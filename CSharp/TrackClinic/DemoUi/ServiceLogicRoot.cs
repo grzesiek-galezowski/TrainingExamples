@@ -19,15 +19,24 @@ public class ServiceLogicRoot : IAsyncDisposable
       appConfig.TrackClinic.BaseUrl,
       appConfig.TrackClinic.Timeout,
       serviceDiscoveryHttpMessageHandlerFactory);
+    var client = new TrackClinicApiClient(
+      _httpClient,
+      appConfig,
+      loggerFactory.CreateLogger<TrackClinicApiClient>(),
+      new CachingTokenClient(new KeycloakTokenClient(), appConfig.Keycloak),
+      new DemoUiTelemetry());
+    var trafficMetrics = new TrafficMetrics();
+    var trafficLogs = new TrafficLogs();
     var trafficGeneratorService = new TrafficGeneratorService(
-        new TrackClinicApiClient(
-          _httpClient,
-          appConfig,
-          loggerFactory.CreateLogger<TrackClinicApiClient>(),
-          new CachingTokenClient(new KeycloakTokenClient(), appConfig.Keycloak),
-          new DemoUiTelemetry()),
-      loggerFactory.CreateLogger<TrafficGeneratorService>()
-    );
+        client,
+      loggerFactory.CreateLogger<TrafficGeneratorService>(),
+      trafficMetrics,
+      trafficLogs,
+      new ContinuousTrafficTask(
+        client,
+        trafficMetrics,
+        trafficLogs,
+        loggerFactory.CreateLogger<ContinuousTrafficTask>()));
     _trafficGeneratorService = trafficGeneratorService;
   }
 

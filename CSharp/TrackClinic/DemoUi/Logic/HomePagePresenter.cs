@@ -1,4 +1,5 @@
 using System.Globalization;
+using DemoUi.Components.Pages;
 using DemoUi.Dto;
 
 namespace DemoUi.Logic;
@@ -21,7 +22,7 @@ public class HomePagePresenter(TrafficGeneratorService trafficService) : IDispos
 
   public void Initialize(IStateChangeObserver stateChangeObserver)
   {
-    trafficService.RegisterObserver(stateChangeObserver);
+    trafficService.Initialize(stateChangeObserver);
     PickRandomPreset();
   }
 
@@ -30,13 +31,13 @@ public class HomePagePresenter(TrafficGeneratorService trafficService) : IDispos
     Preset = new SeededScenarioPresetDto(SeededScenarioPreset.CreateRandomInstanceWithConsistentId());
   }
 
-  public async Task RunSingle()
+  public async Task RunSingle(IStateChangeObserver observer)
   {
     if (IsSingleRunning) return;
     IsSingleRunning = true;
     try
     {
-      LastSingleResult = await trafficService.RunSingleScenario(Preset.ToSeededScenarioPreset(), _cts.Token);
+      LastSingleResult = await trafficService.RunSingleScenario(Preset.ToSeededScenarioPreset(), observer, _cts.Token);
     }
     catch (Exception ex)
     {
@@ -48,13 +49,13 @@ public class HomePagePresenter(TrafficGeneratorService trafficService) : IDispos
     }
   }
 
-  public async Task RunBatch()
+  public async Task RunBatch(IStateChangeObserver observer)
   {
     if (IsBatchRunning) return;
     IsBatchRunning = true;
     try
     {
-      await trafficService.RunBatch(BatchCount, Concurrency, DelayMs, _cts.Token);
+      await trafficService.RunBatch(BatchCount, Concurrency, DelayMs, observer, _cts.Token);
     }
     finally
     {
@@ -62,20 +63,20 @@ public class HomePagePresenter(TrafficGeneratorService trafficService) : IDispos
     }
   }
 
-  public async Task StartContinuous()
+  public async Task StartContinuous(IStateChangeObserver observer) //bug
   {
-    await trafficService.StartContinuous(Concurrency, DelayMs);
+    await trafficService.StartContinuous(Concurrency, DelayMs, observer);
   }
 
-  public async Task StopContinuous()
+  public async Task StopContinuous(IStateChangeObserver observer)
   {
-    await trafficService.StopContinuous();
+    await trafficService.StopContinuous(observer);
   }
 
-  public void ResetStats()
+  public void ResetStats(IStateChangeObserver observer)
   {
     LastSingleResult = null;
-    trafficService.ResetStats();
+    trafficService.ResetStats(observer);
   }
 
   public string GetSuccessRate()

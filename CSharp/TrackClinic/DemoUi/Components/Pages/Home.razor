@@ -86,7 +86,7 @@
             </div>
 
             <div class="btn-row">
-                <button class="btn btn-primary" style="flex: 1;" @onclick="Presenter.RunSingle" disabled="@(Presenter.IsSingleRunning || Presenter.IsBatchRunning || Presenter.Stats.IsContinuousRunning)">
+                <button class="btn btn-primary" style="flex: 1;" @onclick="() => Presenter.RunSingle(this)" disabled="@(Presenter.IsSingleRunning || Presenter.IsBatchRunning || Presenter.Stats.IsContinuousRunning)">
                     @if (Presenter.IsSingleRunning)
                     {
                         <span>⏳ Running Scenario...</span>
@@ -170,7 +170,7 @@
                         <option value="50">50 Scenarios</option>
                         <option value="100">100 Scenarios</option>
                     </select>
-                    <button class="btn btn-primary" style="flex: 1;" @onclick="Presenter.RunBatch" disabled="@(Presenter.IsBatchRunning || Presenter.IsSingleRunning || Presenter.Stats.IsContinuousRunning)">
+                    <button class="btn btn-primary" style="flex: 1;" @onclick="() => Presenter.RunBatch(this)" disabled="@(Presenter.IsBatchRunning || Presenter.IsSingleRunning || Presenter.Stats.IsContinuousRunning)">
                         @if (Presenter.IsBatchRunning)
                         {
                             <span>⏳ Running Batch...</span>
@@ -188,13 +188,13 @@
                 <div class="btn-row" style="margin-top: 0.5rem;">
                     @if (!Presenter.Stats.IsContinuousRunning)
                     {
-                        <button class="btn btn-success" style="flex: 1;" @onclick="Presenter.StartContinuous" disabled="@(Presenter.IsBatchRunning || Presenter.IsSingleRunning)">
+                        <button class="btn btn-success" style="flex: 1;" @onclick="() => Presenter.StartContinuous(this)" disabled="@(Presenter.IsBatchRunning || Presenter.IsSingleRunning)">
                             🚀 Start Continuous Traffic
                         </button>
                     }
                     else
                     {
-                        <button class="btn btn-danger" style="flex: 1;" @onclick="Presenter.StopContinuous">
+                        <button class="btn btn-danger" style="flex: 1;" @onclick="() => Presenter.StopContinuous(this)">
                             ⏹ Stop Traffic Stream
                         </button>
                     }
@@ -209,7 +209,7 @@
             <div style="font-size: 1.15rem; font-weight: 600;">
                 Live Request Activity Log <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 400;">(Last @Presenter.RecentLogs.Count requests)</span>
             </div>
-            <button class="btn btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;" @onclick="Presenter.ResetStats" disabled="@(Presenter.Stats.IsContinuousRunning || Presenter.IsBatchRunning)">
+            <button class="btn btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;" @onclick="() => Presenter.ResetStats(this)" disabled="@(Presenter.Stats.IsContinuousRunning || Presenter.IsBatchRunning)">
                 🔄 Reset Stats & Logs
             </button>
         </div>

@@ -12,7 +12,7 @@ internal sealed class TrafficStatsTask : ITrafficStatsTask
 
   public TrafficStatsTask(
     ILogger<TrafficGeneratorService> logger,
-    Func<IStateChangeObserver> getStateChangeObserver,
+    IStateChangeObserver stateChangeObserver,
     Action cleanOldTimestamps)
   {
     _task = Task.Run(async () =>
@@ -25,7 +25,7 @@ internal sealed class TrafficStatsTask : ITrafficStatsTask
           try
           {
             cleanOldTimestamps();
-            await getStateChangeObserver().Refresh();
+            await stateChangeObserver.Refresh();
           }
           catch (OperationCanceledException)
           {

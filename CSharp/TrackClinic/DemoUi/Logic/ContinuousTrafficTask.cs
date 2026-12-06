@@ -9,11 +9,11 @@ internal interface IContinuousTrafficTask
   int GetActiveConcurrency();
 }
 
-internal sealed class ContinuousTrafficTask(
+public sealed class ContinuousTrafficTask(
   TrackClinicApiClient client,
   TrafficMetrics trafficMetrics,
   TrafficLogs trafficLogs,
-  ILogger<TrafficGeneratorService> logger)
+  ILogger<ContinuousTrafficTask> logger)
   : IContinuousTrafficTask
 {
   private CancellationTokenSource? _cancellationTokenSource;
