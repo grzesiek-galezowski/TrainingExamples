@@ -63,6 +63,7 @@ public sealed class ContinuousTrafficTask(
   public async Task StopAsync(IStateChangeObserver stateChangeObserver)
   {
     await (_cancellationTokenSource?.CancelAsync() ?? Task.CompletedTask);
+    await (_task ?? Task.CompletedTask);
     _activeConcurrency = 0;
     await stateChangeObserver.Refresh();
   }

@@ -22,6 +22,37 @@ public class HomePageObject(IPage page, string pageAddress)
     return page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Run Single Scenario" }).ClickAsync();
   }
 
+  public async Task<string> RunBatchScenario(int scenarioCount)
+  {
+    await page.Locator("select.form-select").SelectOptionAsync(scenarioCount.ToString());
+    await page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Run Batch" }).ClickAsync();
+    await WaitForRequestCount(scenarioCount * 4);
+    return await ReadPageContent();
+  }
+
+  public async Task<string> RunContinuousTrafficUntilRequestCount(int minimumRequestCount)
+  {
+    await page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Start Continuous Traffic" }).ClickAsync();
+    try
+    {
+      await WaitForRequestCount(minimumRequestCount);
+    }
+    finally
+    {
+      await page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Stop Traffic Stream" }).ClickAsync();
+    }
+
+    return await ReadPageContent();
+  }
+
+  private Task WaitForRequestCount(int minimumRequestCount)
+  {
+    return page.WaitForFunctionAsync(
+      "minimum => { const match = document.body.innerText.match(/\\(Last (\\d+) requests\\)/); return match !== null && Number(match[1]) >= minimum; }",
+      minimumRequestCount,
+      new PageWaitForFunctionOptions { Timeout = 30_000 });
+  }
+
   public async Task EnterSong2Name(string song2Name)
   {
     var song2Input = page.Locator("label:has-text('Song 2 Title') + input");

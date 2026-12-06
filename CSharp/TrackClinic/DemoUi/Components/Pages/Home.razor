@@ -72,17 +72,17 @@
 
             <div class="form-group">
                 <label class="form-label">Artist Name</label>
-                <input class="form-input" @bind="Presenter.Preset.Artist" disabled="@(Presenter.IsSingleRunning || Presenter.Stats.IsContinuousRunning)" />
+                <input class="form-input" @bind="Presenter.Preset.Artist" @bind:event="oninput" disabled="@(Presenter.IsSingleRunning || Presenter.Stats.IsContinuousRunning)" />
             </div>
 
             <div class="form-group">
                 <label class="form-label">Song 1 Title</label>
-                <input class="form-input" @bind="Presenter.Preset.Song1" disabled="@(Presenter.IsSingleRunning || Presenter.Stats.IsContinuousRunning)" />
+                <input class="form-input" @bind="Presenter.Preset.Song1" @bind:event="oninput" disabled="@(Presenter.IsSingleRunning || Presenter.Stats.IsContinuousRunning)" />
             </div>
 
             <div class="form-group">
                 <label class="form-label">Song 2 Title</label>
-                <input class="form-input" @bind="Presenter.Preset.Song2" disabled="@(Presenter.IsSingleRunning || Presenter.Stats.IsContinuousRunning)" />
+                <input class="form-input" @bind="Presenter.Preset.Song2" @bind:event="oninput" disabled="@(Presenter.IsSingleRunning || Presenter.Stats.IsContinuousRunning)" />
             </div>
 
             <div class="btn-row">

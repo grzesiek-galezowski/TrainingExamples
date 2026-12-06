@@ -15,6 +15,16 @@ public class GuiScenarioRunner(Uri appBaseAddress)
     });
   }
 
+  public Task<string> RunBatchScenario(int scenarioCount)
+  {
+    return AtHomePage(homePage => homePage.RunBatchScenario(scenarioCount));
+  }
+
+  public Task<string> RunContinuousTrafficUntilRequestCount(int minimumRequestCount)
+  {
+    return AtHomePage(homePage => homePage.RunContinuousTrafficUntilRequestCount(minimumRequestCount));
+  }
+
   public Task<string> GetHomePageBodyText()
   {
     return AtHomePage(homePage => homePage.ReadPageContent());

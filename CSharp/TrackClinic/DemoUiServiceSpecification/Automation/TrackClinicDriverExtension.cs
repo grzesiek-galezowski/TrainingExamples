@@ -43,4 +43,9 @@ public class TrackClinicDriverExtension(WireMockServer trackClinicMock, int prio
   {
     TrackClinicRequestPaths().Should().Equal(expectation);
   }
+
+  public void ShouldReceiveAtLeastRequests(int minimumRequestCount)
+  {
+    trackClinicMock.LogEntries.Count.Should().BeGreaterThanOrEqualTo(minimumRequestCount);
+  }
 }

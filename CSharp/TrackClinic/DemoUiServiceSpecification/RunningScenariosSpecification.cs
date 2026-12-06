@@ -35,6 +35,39 @@ public class RunningScenariosSpecification
   }
 
   [Test]
+  public async Task ShouldRecordRequestsWhenRunningBatchScenarios()
+  {
+    // GIVEN
+    const int scenarioCount = 10;
+    const int expectedRequestCount = scenarioCount * 4;
+    await using var driver = await DemoUiDriver.CreateInstance();
+    await driver.Start();
+
+    // WHEN
+    var result = await driver.Gui.RunBatchScenario(scenarioCount);
+
+    // THEN
+    result.ShouldShowRequestCount(expectedRequestCount);
+    driver.TrackClinic.ShouldReceiveAtLeastRequests(expectedRequestCount);
+  }
+
+  [Test]
+  public async Task ShouldRecordRequestsWhenRunningContinuousTraffic()
+  {
+    // GIVEN
+    const int minimumRequestCount = 4;
+    await using var driver = await DemoUiDriver.CreateInstance();
+    await driver.Start();
+
+    // WHEN
+    var result = await driver.Gui.RunContinuousTrafficUntilRequestCount(minimumRequestCount);
+
+    // THEN
+    result.ShouldShowAtLeastRequestCount(minimumRequestCount);
+    driver.TrackClinic.ShouldReceiveAtLeastRequests(minimumRequestCount);
+  }
+
+  [Test]
   public async Task ShouldCaptureFailureWhenTrackClinicReturnsError()
   {
     // GIVEN

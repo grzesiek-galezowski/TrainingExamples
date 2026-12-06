@@ -43,7 +43,7 @@ public class MetricsSpecification
     metrics.Should().Contain("aspnetcore_components_circuit_active");
 
     // GUI operations
-    metrics.Should().Contain("aspnetcore_components_attribute_name=\"onchange\",aspnetcore_components_type=\"DemoUi.Components.Pages.Home\"");
+    metrics.Should().Contain("aspnetcore_components_attribute_name=\"oninput\",aspnetcore_components_type=\"DemoUi.Components.Pages.Home\"");
     metrics.Should().Contain("aspnetcore_components_attribute_name=\"onclick\",aspnetcore_components_type=\"DemoUi.Components.Pages.Home\"");
     metrics.Should().Contain("aspnetcore_components_navigate_total");
     metrics.Should().Contain("aspnetcore_components_route=\"/\"");

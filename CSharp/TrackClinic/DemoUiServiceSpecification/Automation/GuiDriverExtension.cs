@@ -12,6 +12,16 @@ public class GuiDriverExtension(FlurlClient client)
     return new SingleScenarioUiTestResponse(await _scenarioRunner.RunSingleScenario(artistName, song1Name, song2Name));
   }
 
+  public async Task<BatchScenarioUiTestResponse> RunBatchScenario(int scenarioCount)
+  {
+    return new BatchScenarioUiTestResponse(await _scenarioRunner.RunBatchScenario(scenarioCount));
+  }
+
+  public async Task<ContinuousTrafficUiTestResponse> RunContinuousTrafficUntilRequestCount(int minimumRequestCount)
+  {
+    return new ContinuousTrafficUiTestResponse(await _scenarioRunner.RunContinuousTrafficUntilRequestCount(minimumRequestCount));
+  }
+
   public async Task<string> GetHomePageBodyText()
   {
     return await _scenarioRunner.GetHomePageBodyText();
