@@ -13,7 +13,7 @@ public static class HealthChecksConfiguration
       ctx => ctx.GetRequiredService<ServiceLogicRoot>().MongoClient,
       tags: [ReadyTagName])
       .AddCheck<KeycloakHealthCheck>("keycloak");
-  } //bug add keycloak
+  }
 
   public static void Map(WebApplication app)
   {

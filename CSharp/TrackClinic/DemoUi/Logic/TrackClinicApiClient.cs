@@ -5,8 +5,6 @@ using Flurl.Http;
 
 namespace DemoUi.Logic;
 
-//bug split into scenario logic and API client
-
 public class TrackClinicApiClient(
   IFlurlClient flurlClient,
   AppConfig appConfig,
