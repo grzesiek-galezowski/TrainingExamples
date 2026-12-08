@@ -1,4 +1,4 @@
-﻿namespace TrackClinic;
+﻿namespace TrackClinic.EndpointHandlers;
 
 /// <summary>
 /// Represents a bounty or reward offered for completing an activity.

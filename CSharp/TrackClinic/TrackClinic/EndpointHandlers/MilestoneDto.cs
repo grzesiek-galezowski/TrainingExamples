@@ -1,4 +1,4 @@
-﻿namespace TrackClinic;
+﻿namespace TrackClinic.EndpointHandlers;
 
 /// <summary>
 /// Represents a significant achievement or stage in the song project.

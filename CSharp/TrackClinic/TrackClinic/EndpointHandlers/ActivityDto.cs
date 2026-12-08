@@ -1,4 +1,4 @@
-﻿namespace TrackClinic;
+﻿namespace TrackClinic.EndpointHandlers;
 
 /// <summary>
 /// Represents a specific task or activity within a milestone.

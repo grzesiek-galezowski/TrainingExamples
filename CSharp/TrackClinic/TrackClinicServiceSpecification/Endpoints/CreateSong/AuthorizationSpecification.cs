@@ -2,6 +2,7 @@ using AwesomeAssertions.Extensions;
 using TddXt.AnyRoot;
 using TddXt.AnyRoot.Strings;
 using TrackClinic;
+using TrackClinic.EndpointHandlers;
 using TrackClinicServiceSpecification.Automation;
 
 namespace TrackClinicServiceSpecification.Endpoints.CreateSong;

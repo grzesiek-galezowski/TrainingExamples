@@ -2,7 +2,7 @@
 
 using MongoDB.Bson.Serialization.Attributes;
 
-namespace TrackClinic;
+namespace TrackClinic.EndpointHandlers;
 
 /// <summary>
 /// Detailed information about a song project.

@@ -1,4 +1,4 @@
-﻿namespace TrackClinic;
+﻿namespace TrackClinic.EndpointHandlers;
 
 /// <summary>
 /// Represents an entry in the song project's timeline.

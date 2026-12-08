@@ -1,6 +1,6 @@
 using LoadSurge.Models;
 using LoadSurge.Runner;
-using TrackClinic;
+using TrackClinic.EndpointHandlers;
 using TrackClinicServiceSpecification.Automation;
 
 namespace TrackClinicServiceSpecification.LoadTests;

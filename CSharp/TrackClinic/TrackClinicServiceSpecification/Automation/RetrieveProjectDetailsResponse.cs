@@ -1,6 +1,6 @@
 ﻿using AwesomeAssertions;
 using Flurl.Http;
-using TrackClinic;
+using TrackClinic.EndpointHandlers;
 
 namespace TrackClinicServiceSpecification.Automation;
 

@@ -1,5 +1,6 @@
 using Core.Maybe;
 using MongoDB.Driver;
+using TrackClinic.EndpointHandlers;
 
 namespace TrackClinic;
 

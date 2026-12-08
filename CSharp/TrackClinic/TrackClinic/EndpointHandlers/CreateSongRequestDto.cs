@@ -1,4 +1,4 @@
-﻿namespace TrackClinic;
+﻿namespace TrackClinic.EndpointHandlers;
 
 /// <summary>
 /// Request DTO for creating a new song project.

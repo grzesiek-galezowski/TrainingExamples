@@ -1,11 +1,11 @@
-﻿using Core.Maybe;
-using Core.NullableReferenceTypesExtensions;
+﻿using Core.NullableReferenceTypesExtensions;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Scalar.AspNetCore;
 using Serilog;
 using ServiceBuildingBlocks;
 using TrackClinic.Adapters.Configuration;
 using TrackClinic.ContainerConfiguration;
+using TrackClinic.EndpointHandlers;
 using ILogger = Serilog.ILogger;
 
 namespace TrackClinic;
@@ -61,11 +61,10 @@ public class Program
 
       app.MapPost(
           "api/v1/artists/{artistName}/songs",
-          async (string artistName, CreateSongRequestDto request, CancellationToken cancellationToken) =>
+          async (HttpContext httpContext, string artistName, CreateSongRequestDto request) =>
           {
             await new CreateSongProjectEndpoint(artistName, request, serviceLogicRoot.SongDao)
-              .Handle(cancellationToken);
-            return Results.Created($"/api/v1/artists/{artistName}/songs/{request.Title}", null);
+              .Handle(httpContext, httpContext.RequestAborted);
           })
         .WithName("CreateSongProject")
         .WithTags("Songs")
@@ -77,12 +76,12 @@ public class Program
       
       app.MapGet(
           "api/v1/artists/{artistName}/songs/{songName}",
-          async (string artistName, string songName, CancellationToken cancellationToken) =>
+          async (HttpContext httpContext, string artistName, string songName) =>
           {
             //bug continue the refactoring to move the logic into a separate endpoint class
-            var songs = serviceLogicRoot.SongDao;
-            var song = await songs.ReadSong(artistName, songName, cancellationToken);
-            return song.SelectOrElse(dto => Results.Ok(dto), () => Results.NotFound());
+            await new GetSongDetailsEndpoint(artistName, songName, serviceLogicRoot.SongDao).Handle(
+              httpContext,
+              httpContext.RequestAborted);
           })
         .WithName("GetSongDetails")
         .WithTags("Songs")
