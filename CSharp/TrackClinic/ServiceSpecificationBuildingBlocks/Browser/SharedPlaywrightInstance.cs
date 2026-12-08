@@ -5,7 +5,7 @@ namespace ServiceSpecificationBuildingBlocks.Browser;
 public static class SharedPlaywrightInstance
 {
   private static readonly PlaywrightContainer PlaywrightContainer =
-    new PlaywrightBuilder("mcr.microsoft.com/playwright:v1.55.1").Build();
+    new PlaywrightBuilder("mcr.microsoft.com/playwright:v1.65.2").Build();
 
   public static async Task Start(CancellationToken cancellationToken)
   {

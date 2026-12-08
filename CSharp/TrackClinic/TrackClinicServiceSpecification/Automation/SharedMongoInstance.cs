@@ -34,6 +34,6 @@ public static class SharedMongoInstance
       AuthenticationSource = "admin"
     };
 
-    return mongoUrlBuilder.ToString();
+    return mongoUrlBuilder.ToMongoUrl().Url;
   }
 }

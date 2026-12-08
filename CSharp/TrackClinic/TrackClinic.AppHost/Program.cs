@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Aspire.Hosting.Dotnet;
 using AtmaFileSystem;
 using AtmaFileSystem.IO;
 
@@ -25,9 +26,11 @@ public partial class Program
     builder.Build().Run();
   }
 
-  private static IResourceBuilder<ProjectResource> CreateDemoUi(IDistributedApplicationBuilder distributedApplicationBuilder, IResourceBuilder<ProjectResource> trackClinic, IResourceBuilder<ContainerResource> zipkin, ReferenceExpression authority, ReferenceExpression metadata, string realm, IResourceBuilder<ContainerResource> keycloak)
+  private static IResourceBuilder<DotnetProjectResource> CreateDemoUi(IDistributedApplicationBuilder distributedApplicationBuilder, IResourceBuilder<DotnetProjectResource> trackClinic, IResourceBuilder<ContainerResource> zipkin, ReferenceExpression authority, ReferenceExpression metadata, string realm, IResourceBuilder<ContainerResource> keycloak)
   {
-    return distributedApplicationBuilder.AddProject<Projects.DemoUi>("DemoUi")
+    return distributedApplicationBuilder.AddDotnetProject(
+        "DemoUi",
+        "../DemoUi/DemoUi.csproj")
       .WithReference(trackClinic)
       .WithReference(zipkin.GetEndpoint("http"))
       .WithHttpHealthCheck("/health/ready")
@@ -45,8 +48,8 @@ public partial class Program
 
   private static IResourceBuilder<ContainerResource> CreatePrometheus(
     IDistributedApplicationBuilder builder,
-    IResourceBuilder<ProjectResource> trackClinic,
-    IResourceBuilder<ProjectResource> demoUi)
+    IResourceBuilder<DotnetProjectResource> trackClinic,
+    IResourceBuilder<DotnetProjectResource> demoUi)
   {
     var targetsDirectory = AtmaFileSystem.IO.TempDirectory.CreateTempSubdirectory(
       "trackclinic-prometheus-targets-");
@@ -120,7 +123,7 @@ public partial class Program
     return resourceBuilder;
   }
 
-  private static IResourceBuilder<ProjectResource> CreateTrackClinic(
+  private static IResourceBuilder<DotnetProjectResource> CreateTrackClinic(
     IDistributedApplicationBuilder builder,
     IResourceBuilder<ContainerResource> zipkin,
     IResourceBuilder<ContainerResource> keycloak,
@@ -131,7 +134,7 @@ public partial class Program
     var mongodb = builder.AddMongoDB("mongodb", password: mongoPassword)
       .WithDataVolume() // to mount a volume to persist data across container restarts
       .AddDatabase("TrackClinic");
-    var trackClinic = builder.AddProject<Projects.TrackClinic>("TrackClinicService")
+    var trackClinic = builder.AddDotnetProject("TrackClinicService", "../TrackClinic/TrackClinic.csproj")
       .WithReference(mongodb)
       .WithReference(zipkin.GetEndpoint("http"))
       .WithHttpHealthCheck("/health/ready")
