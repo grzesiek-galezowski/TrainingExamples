@@ -30,7 +30,7 @@ public partial class Program
   {
     return distributedApplicationBuilder.AddDotnetProject(
         "DemoUi",
-        "../DemoUi/DemoUi.csproj")
+        ResolveAppHostPath("../DemoUi/DemoUi.csproj"))
       .WithReference(trackClinic)
       .WithReference(zipkin.GetEndpoint("http"))
       .WithHttpHealthCheck("/health/ready")
@@ -83,7 +83,7 @@ public partial class Program
     return builder.AddContainer("prometheus", "prom/prometheus", "latest")
       .WithHttpEndpoint(targetPort: 9090, name: "http")
       .WithHttpHealthCheck("/-/healthy")
-      .WithBindMount(Path.Combine("..", "prometheus.yml"), "/etc/prometheus/prometheus.yml")
+      .WithBindMount(ResolveAppHostPath(Path.Combine("..", "prometheus.yml")), "/etc/prometheus/prometheus.yml")
       .WithBindMount(targetsDirectory.ToString(), "/etc/prometheus/targets");
   }
 
@@ -98,7 +98,7 @@ public partial class Program
   {
     return builder.AddContainer("grafana", "grafana/grafana", "latest")
       .WithHttpEndpoint(targetPort: 3000, name: "http")
-      .WithBindMount(Path.Combine("..", "grafana", "provisioning"), "/etc/grafana/provisioning")
+      .WithBindMount(ResolveAppHostPath(Path.Combine("..", "grafana", "provisioning")), "/etc/grafana/provisioning")
       .WithEnvironment("GF_SECURITY_ADMIN_USER", "admin")
       .WithEnvironment("GF_SECURITY_ADMIN_PASSWORD", "admin")
       .WithEnvironment("GF_AUTH_ANONYMOUS_ENABLED", "true")
@@ -117,7 +117,7 @@ public partial class Program
       .WithEnvironment("KEYCLOAK_ADMIN", "admin")
       .WithEnvironment("KEYCLOAK_ADMIN_PASSWORD", "admin")
       .WithBindMount(
-        Path.Combine("..", "keycloak", "track-clinic-realm.json"),
+        ResolveAppHostPath(Path.Combine("..", "keycloak", "track-clinic-realm.json")),
         "/opt/keycloak/data/import/track-clinic-realm.json")
       .WithArgs("start-dev", "--import-realm");
     return resourceBuilder;
@@ -134,7 +134,9 @@ public partial class Program
     var mongodb = builder.AddMongoDB("mongodb", password: mongoPassword)
       .WithDataVolume() // to mount a volume to persist data across container restarts
       .AddDatabase("TrackClinic");
-    var trackClinic = builder.AddDotnetProject("TrackClinicService", "../TrackClinic/TrackClinic.csproj")
+    var trackClinic = builder.AddDotnetProject(
+        "TrackClinicService",
+        ResolveAppHostPath("../TrackClinic/TrackClinic.csproj"))
       .WithReference(mongodb)
       .WithReference(zipkin.GetEndpoint("http"))
       .WithHttpHealthCheck("/health/ready")
@@ -148,5 +150,19 @@ public partial class Program
       .WaitFor(mongodb)
       .WaitFor(zipkin);
     return trackClinic;
+  }
+
+  private static string ResolveAppHostPath(string relativePath)
+  {
+    var originalSolutionPath = Environment.GetEnvironmentVariable("NCrunch.OriginalSolutionPath");
+    if (string.IsNullOrWhiteSpace(originalSolutionPath))
+    {
+      return relativePath;
+    }
+
+    var solutionDirectory = Path.GetDirectoryName(originalSolutionPath);
+    return string.IsNullOrEmpty(solutionDirectory)
+      ? relativePath
+      : Path.GetFullPath(Path.Combine(solutionDirectory, "TrackClinic.AppHost", relativePath));
   }
 }
