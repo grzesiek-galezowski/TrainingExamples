@@ -2,7 +2,7 @@
 
 namespace TrackClinic.EndpointHandlers;
 
-public class CreateSongProjectEndpoint(string artistName, CreateSongRequestDto request, SongDao songDao)
+public class CreateSongProjectEndpoint(string artistName, CreateSongRequestDto request, SongDao songDao) : IServiceEndpoint
 {
   public async Task Handle(HttpContext httpContext, CancellationToken cancellationToken)
   {
