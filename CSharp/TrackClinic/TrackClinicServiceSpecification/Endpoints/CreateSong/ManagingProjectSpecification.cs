@@ -3,7 +3,7 @@ using TddXt.AnyRoot.Strings;
 using TrackClinic.EndpointHandlers;
 using TrackClinicServiceSpecification.Automation;
 
-namespace TrackClinicServiceSpecification;
+namespace TrackClinicServiceSpecification.Endpoints.CreateSong;
 
 public class ManagingProjectSpecification
 {
@@ -18,10 +18,9 @@ public class ManagingProjectSpecification
     await driver.Start();
 
     // WHEN
-    var response = await driver.RequestCreatingSongProject(artistName, new CreateSongRequestDto(songName));
+    var response = await driver.CreateSongProject(artistName, new CreateSongRequestDto(songName));
 
     // THEN
-    response.ShouldBeSuccess();
     response.ShouldContainLinkTo(artistName, songName);
   }
 

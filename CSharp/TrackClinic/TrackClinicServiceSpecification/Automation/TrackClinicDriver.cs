@@ -101,15 +101,13 @@ public class TrackClinicDriver : IAsyncDisposable
     return response;
   }
 
-  public async Task<CreateSongProjectResponse> RequestCreatingSongProject(string artistName,
+  public async Task<CreateSongProjectResponse> RequestCreatingSongProject(string? artistName,
     CreateSongRequestDto createSongRequestDto)
   {
-    var response = await RequestCreatingSongProject(artistName, createSongRequestDto, r => r);
-    response.ShouldBeSuccess();
-    return response;
+    return await RequestCreatingSongProject(artistName, createSongRequestDto, r => r);
   }
 
-  public async Task<CreateSongProjectResponse> RequestCreatingSongProject(string artistName,
+  public async Task<CreateSongProjectResponse> RequestCreatingSongProject(string? artistName,
     CreateSongRequestDto createSongRequestDto, Func<TrackClinicRequestBuilder, TrackClinicRequestBuilder> customize)
   {
     var builder = await CreateDefaultRequestBuilder($"/api/v1/artists/{artistName}/songs", customize);

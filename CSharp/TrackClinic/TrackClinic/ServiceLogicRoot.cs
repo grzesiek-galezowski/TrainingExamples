@@ -22,7 +22,7 @@ public class ServiceLogicRoot : IAsyncDisposable
     MongoClient.Dispose();
   }
 
-  public IServiceEndpoint CreateCreateSongProjectEndpoint(string artistName, CreateSongRequestDto request)
+  public IServiceEndpoint CreateCreateSongProjectEndpoint(string artistName, CreateSongRequestDto? request)
   {
     return new LogContextEndpoint(
       new CreateSongProjectEndpoint(artistName, request, _songDao),

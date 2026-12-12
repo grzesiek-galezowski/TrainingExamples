@@ -1,5 +1,6 @@
 ﻿using Core.NullableReferenceTypesExtensions;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Mvc;
 using Scalar.AspNetCore;
 using Serilog;
 using ServiceBuildingBlocks;
@@ -33,6 +34,8 @@ public class Program
       builder.Services.AddSingleton<ServiceLogicRoot>(ctx => new ServiceLogicRoot(
         connectionString,
         ctx.GetRequiredService<ILogger>()));
+      builder.Services.AddProblemDetails();
+      builder.Services.AddValidation();
 
       builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         .AddJwtBearer(options => { AuthorizationConfiguration.ConfigureBearerTokenHandling(options, appConfig); });
@@ -46,6 +49,7 @@ public class Program
       var app = builder.Build();
       var serviceLogicRoot = app.Services.GetRequiredService<ServiceLogicRoot>();
       app.UseSerilogRequestLogging();
+      app.UseExceptionHandler();
 
       // Configure the HTTP request pipeline.
       if (app.Environment.IsDevelopment())
@@ -61,7 +65,7 @@ public class Program
 
       app.MapPost(
           "api/v1/artists/{artistName}/songs",
-          async (HttpContext httpContext, string artistName, CreateSongRequestDto request) =>
+          async (HttpContext httpContext, string artistName, [FromBody] CreateSongRequestDto? request) =>
           {
             await serviceLogicRoot.CreateCreateSongProjectEndpoint(artistName, request)
               .Handle(httpContext, httpContext.RequestAborted);

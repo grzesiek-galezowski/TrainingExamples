@@ -1,5 +1,8 @@
-﻿using AwesomeAssertions;
+﻿using System.Text.Json;
+using AwesomeAssertions;
+using AwesomeAssertions.Execution;
 using Flurl.Http;
+using Microsoft.AspNetCore.Http;
 
 namespace TrackClinicServiceSpecification.Automation;
 
@@ -24,5 +27,28 @@ public class CreateSongProjectResponse(IFlurlResponse flurlResponse)
   {
     flurlResponse.Headers.Should().ContainSingle(tuple =>
       tuple.Name == "Location" && tuple.Value.Contains($"/api/v1/artists/{artistName}/songs/{songName}"));
+  }
+
+  public void ShouldBeNotFound()
+  {
+    flurlResponse.StatusCode.Should().Be(404);
+  }
+
+  public async Task ShouldBeValidationProblem(HttpValidationProblemDetails message)
+  {
+    using (new AssertionScope())
+    {
+      flurlResponse.StatusCode.Should().Be(400);
+      var problemDetails = await flurlResponse.GetJsonAsync<HttpValidationProblemDetails>();
+      problemDetails.Should().BeEquivalentTo(
+        message,
+        options => options.Excluding(d => d.Extensions));
+      problemDetails.Extensions.Should()
+        .ContainKey("traceId")
+        .WhoseValue.Should()
+        .BeOfType<JsonElement>()
+        .Which.GetString().Should()
+        .NotBeNullOrWhiteSpace();
+    }
   }
 }
