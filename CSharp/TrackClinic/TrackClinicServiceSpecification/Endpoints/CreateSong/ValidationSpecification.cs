@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
-using TddXt.AnyRoot;
+﻿using TddXt.AnyRoot;
 using TddXt.AnyRoot.Strings;
 using TrackClinic.EndpointHandlers;
 using TrackClinicServiceSpecification.Automation;
@@ -55,15 +54,6 @@ public class ValidationSpecification
       new CreateSongRequestDto(songTitle!));
     
     // THEN
-    await response.ShouldBeValidationProblem(new HttpValidationProblemDetails(new Dictionary<string, string[]>
-      {
-        ["title"] = [expectedMessage]
-      })
-    {
-      Status = 400,
-      Type = "https://tools.ietf.org/html/rfc9110#section-15.5.1",
-      Detail = "Provide a valid song title.",
-      Title = "Invalid song title."
-    });
+    await response.ShouldBeValidationProblem(ExpectedProblemDetails.InvalidSongTitle(expectedMessage));
   }
 }

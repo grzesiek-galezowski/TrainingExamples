@@ -7,10 +7,12 @@ namespace TrackClinic;
 
 public class ServiceLogicRoot : IAsyncDisposable
 {
+  private readonly ILogger _logger;
   private readonly SongDao _songDao;
 
   public ServiceLogicRoot(string connectionString, ILogger logger)
   {
+    _logger = logger;
     MongoClient = new MongoClient(connectionString);
     _songDao = new SongDao(MongoClient, new MongoUrl(connectionString).DatabaseName);
   }
@@ -25,7 +27,7 @@ public class ServiceLogicRoot : IAsyncDisposable
   public IServiceEndpoint CreateCreateSongProjectEndpoint(string artistName, CreateSongRequestDto? request)
   {
     return new LogContextEndpoint(
-      new CreateSongProjectEndpoint(artistName, request, _songDao),
+      new CreateSongProjectEndpoint(artistName, request, _songDao, _logger),
       [ArtistNameEnricher(artistName)]);
   }
 

@@ -8,8 +8,7 @@ public class GetSongDetailsEndpoint(string name, string songName, SongDao dao) :
   {
     var song = await dao.ReadSong(name, songName, cancellationToken);
     await song.SelectOrElse(Results.Ok, () => Results.NotFound()).ExecuteAsync(httpContext);
-    //bug structural logging
     //bug metrics
-    //bug validation
+    //bug error handling
   }
 }
