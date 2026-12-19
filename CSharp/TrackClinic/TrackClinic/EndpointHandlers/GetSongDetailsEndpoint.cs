@@ -1,14 +1,40 @@
-﻿using Core.Maybe;
+﻿using System.Diagnostics;
+using Core.Maybe;
 
 namespace TrackClinic.EndpointHandlers;
 
-public class GetSongDetailsEndpoint(string name, string songName, SongDao dao) : IServiceEndpoint
+public class GetSongDetailsEndpoint(string name, string songName, SongDao dao, TrackClinicMetrics metrics) : IServiceEndpoint
 {
   public async Task Handle(HttpContext httpContext, CancellationToken cancellationToken)
   {
-    var song = await dao.ReadSong(name, songName, cancellationToken);
-    await song.SelectOrElse(Results.Ok, () => Results.NotFound()).ExecuteAsync(httpContext);
-    //bug metrics
-    //bug error handling
+    var stopwatch = Stopwatch.StartNew();
+    try
+    {
+      var song = await dao.ReadSong(name, songName, cancellationToken);
+
+      await song.MatchAsync(
+        async dto =>
+        {
+          metrics.RecordSongLookupFound();
+          await Results.Ok(dto).ExecuteAsync(httpContext);
+        },
+        async () =>
+        {
+          metrics.RecordSongLookupNotFound();
+          await Results.NotFound().ExecuteAsync(httpContext);
+        });
+    }
+    catch
+    {
+      metrics.RecordSongLookupFailed();
+      throw;
+    }
+    finally
+    {
+      metrics.RecordSongReadDuration(stopwatch.Elapsed);
+      stopwatch.Stop();
+    }
+      //bug error handling
+
   }
 }

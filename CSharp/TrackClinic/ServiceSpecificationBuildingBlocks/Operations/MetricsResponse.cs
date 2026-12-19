@@ -13,4 +13,9 @@ public class MetricsResponse(IFlurlResponse response)
     // Basic Prometheus format check: typically starts with a comment or a metric name
     content.Should().MatchRegex("^(#|process_|dotnet_|http_).*");
   }
+
+  public async Task ShouldContain(string expectedContent)
+  {
+    (await response.GetStringAsync()).Should().Contain(expectedContent);
+  }
 }

@@ -9,10 +9,12 @@ public class ServiceLogicRoot : IAsyncDisposable
 {
   private readonly ILogger _logger;
   private readonly SongDao _songDao;
+  private readonly TrackClinicMetrics _trackClinicMetrics;
 
   public ServiceLogicRoot(string connectionString, ILogger logger)
   {
     _logger = logger;
+    _trackClinicMetrics = new TrackClinicMetrics();
     MongoClient = new MongoClient(connectionString);
     _songDao = new SongDao(MongoClient, new MongoUrl(connectionString).DatabaseName);
   }
@@ -22,19 +24,26 @@ public class ServiceLogicRoot : IAsyncDisposable
   public async ValueTask DisposeAsync()
   {
     MongoClient.Dispose();
+    _trackClinicMetrics.Dispose();
   }
 
   public IServiceEndpoint CreateCreateSongProjectEndpoint(string artistName, CreateSongRequestDto? request)
   {
     return new LogContextEndpoint(
-      new CreateSongProjectEndpoint(artistName, request, _songDao, _logger),
+      new MeasuringEndpoint(
+        new CreateSongProjectEndpoint(artistName, request, _songDao, _logger, _trackClinicMetrics),
+        _trackClinicMetrics,
+        "save"),
       [ArtistNameEnricher(artistName)]);
   }
 
   public IServiceEndpoint CreateGetSongDetailsEndpoint(string artistName, string songName)
   {
     return new LogContextEndpoint(
-      new GetSongDetailsEndpoint(artistName, songName, _songDao),
+      new MeasuringEndpoint(
+        new GetSongDetailsEndpoint(artistName, songName, _songDao, _trackClinicMetrics),
+        _trackClinicMetrics,
+        "read"),
       [ArtistNameEnricher(artistName)]);
   }
 

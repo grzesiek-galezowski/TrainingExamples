@@ -29,7 +29,8 @@ public class Program
       OpenTelemetryConfiguration.AddTo(
         builder,
         appConfig.OpenTelemetry,
-        [DemoUiTelemetry.ScenariosRootName]);
+        [DemoUiTelemetry.ScenariosRootName],
+        []);
       HealthChecksConfiguration.AddTo(builder);
 
       builder.Services.AddSingleton(appConfig);

@@ -34,6 +34,11 @@ public class CreateSongProjectResponse(IFlurlResponse flurlResponse)
     flurlResponse.StatusCode.Should().Be(404);
   }
 
+  public void ShouldBeInternalServerError()
+  {
+    flurlResponse.StatusCode.Should().Be(500);
+  }
+
   public async Task ShouldBeValidationProblem(HttpValidationProblemDetails message)
   {
     using (new AssertionScope())

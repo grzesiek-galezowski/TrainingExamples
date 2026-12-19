@@ -1,5 +1,4 @@
-﻿using Serilog;
-using ILogger = Serilog.ILogger;
+﻿using ILogger = Serilog.ILogger;
 
 namespace TrackClinic.EndpointHandlers;
 
@@ -7,29 +6,36 @@ public class CreateSongProjectEndpoint(
   string artistName,
   CreateSongRequestDto? request,
   SongDao songDao,
-  ILogger logger) : IServiceEndpoint
+  ILogger logger,
+  TrackClinicMetrics metrics) : IServiceEndpoint
 {
   public async Task Handle(HttpContext httpContext, CancellationToken cancellationToken)
   {
     if (request == null)
     {
+      metrics.RecordSongProjectValidationRejected();
       await NullBodyResult().ExecuteAsync(httpContext);
     }
     else if (request.Title == null) //bug
     {
+      metrics.RecordSongProjectValidationRejected();
       await NullSongTitleResult().ExecuteAsync(httpContext);
     }
     else if (request.Title.IsWhiteSpace())
     {
+      metrics.RecordSongProjectValidationRejected();
       await WhitespaceSongTitleResult().ExecuteAsync(httpContext);
     }
     else
     {
-      await songDao.SaveSong(artistName, request, cancellationToken);
-      logger.Information("Created song project for {ArtistName}: {SongTitle}", artistName, request.Title);
-      await Results.Created($"/api/v1/artists/{artistName}/songs/{request.Title}", null).ExecuteAsync(httpContext);
-    }
+      var responseInProgress = new CreateSongProjectResponseInProgress(httpContext, metrics, logger);
+      await new TrackClinicCommandFactory(songDao, metrics)
+        .CreateSaveSongProjectCommand(artistName, request, responseInProgress)
+        .Execute(cancellationToken);
+    } //bug test Activity attaching to the parent
   }
+
+  //bug test exception handler
 
   private static IResult WhitespaceSongTitleResult()
   {

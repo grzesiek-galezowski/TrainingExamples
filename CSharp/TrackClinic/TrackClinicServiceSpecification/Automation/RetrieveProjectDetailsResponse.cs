@@ -17,6 +17,11 @@ public class RetrieveProjectDetailsResponse(IFlurlResponse response)
     response.StatusCode.Should().Be(404);
   }
 
+  public void ShouldBeInternalServerError()
+  {
+    response.StatusCode.Should().Be(500);
+  }
+
   public void ShouldBeSuccess()
   {
     response.StatusCode.Should().Be(200);

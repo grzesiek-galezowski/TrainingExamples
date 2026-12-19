@@ -10,7 +10,8 @@ namespace ServiceBuildingBlocks;
 
 public static class OpenTelemetryConfiguration
 {
-  public static void AddTo(WebApplicationBuilder builder, OpenTelemetryConfig config, ImmutableList<string> sourceNames)
+  public static void AddTo(WebApplicationBuilder builder, OpenTelemetryConfig config, ImmutableList<string> sourceNames,
+    ImmutableList<string> meterNames)
   {
     var resourceBuilder = ResourceBuilder.CreateDefault()
       .AddService(builder.Environment.ApplicationName);
@@ -44,6 +45,7 @@ public static class OpenTelemetryConfiguration
         }))
       .WithMetrics(metrics => metrics
         .SetResourceBuilder(resourceBuilder)
+        .AddMeter(meterNames.ToArray())
         .AddAspNetCoreInstrumentation()
         .AddHttpClientInstrumentation()
         .AddRuntimeInstrumentation()
