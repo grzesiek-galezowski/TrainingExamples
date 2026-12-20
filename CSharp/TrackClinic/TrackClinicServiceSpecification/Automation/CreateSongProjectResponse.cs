@@ -42,30 +42,22 @@ public class CreateSongProjectResponse(IFlurlResponse flurlResponse)
 
   public async Task ShouldBeValidationProblem(HttpValidationProblemDetails message)
   {
-    using (new AssertionScope())
-    {
-      flurlResponse.StatusCode.Should().Be(400);
-      var problemDetails = await flurlResponse.GetJsonAsync<HttpValidationProblemDetails>();
-      problemDetails.Should().BeEquivalentTo(
-        message,
-        options => options.Excluding(d => d.Extensions));
-      problemDetails.Extensions.Should()
-        .ContainKey("traceId")
-        .WhoseValue.Should()
-        .BeOfType<JsonElement>()
-        .Which.GetString().Should()
-        .NotBeNullOrWhiteSpace();
-    }
+    await ShouldBeProblemDetails(message, 400);
   }
 
   public async Task ShouldBeServiceUnavailable(ProblemDetails expectedProblemDetails)
   {
+    await ShouldBeProblemDetails(expectedProblemDetails, 503);
+  }
+
+  private async Task ShouldBeProblemDetails<T>(T expectedProblemDetails, int expectedStatusCode)
+  where T : ProblemDetails
+  {
     using (new AssertionScope())
     {
-      //bug duplication
-      flurlResponse.StatusCode.Should().Be(503);
-      var problemDetails = await flurlResponse.GetJsonAsync<ProblemDetails>();
-     problemDetails.Should().BeEquivalentTo(
+      flurlResponse.StatusCode.Should().Be(expectedStatusCode);
+      var problemDetails = await flurlResponse.GetJsonAsync<T>();
+      problemDetails.Should().BeEquivalentTo(
         expectedProblemDetails,
         options => options.Excluding(d => d.Extensions));
       problemDetails.Extensions.Should()
