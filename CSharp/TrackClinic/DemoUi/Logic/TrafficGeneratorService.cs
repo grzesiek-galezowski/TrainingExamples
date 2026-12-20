@@ -94,7 +94,7 @@ public class TrafficGeneratorService(
 
   public void Initialize(IStateChangeObserver stateChangeObserver)
   {
-    _statsTask = new TrafficStatsTask( //bug extract (maybe factory or sth? Or similar to continuous task?)
+    _statsTask = new TrafficStatsTask(
       logger,
       stateChangeObserver,
       trafficMetrics.CleanOldTimestamps);

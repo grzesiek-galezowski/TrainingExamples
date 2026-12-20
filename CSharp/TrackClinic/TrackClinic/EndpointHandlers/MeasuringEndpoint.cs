@@ -2,14 +2,18 @@
 
 namespace TrackClinic.EndpointHandlers;
 
-public class MeasuringEndpoint(IServiceEndpoint innerEndpoint, TrackClinicMetrics metrics, string operation) : IServiceEndpoint
+public class MeasuringEndpoint(
+  HttpContext httpContext,
+  IServiceEndpoint innerEndpoint,
+  TrackClinicMetrics metrics,
+  string operation) : IServiceEndpoint
 {
-  public async Task Handle(HttpContext httpContext, CancellationToken cancellationToken)
+  public async Task Handle(CancellationToken cancellationToken)
   {
     var stopwatch = Stopwatch.StartNew();
     try
     {
-      await innerEndpoint.Handle(httpContext, cancellationToken);
+      await innerEndpoint.Handle(cancellationToken);
     }
     finally
     {

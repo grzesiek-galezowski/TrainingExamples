@@ -11,7 +11,7 @@ public class BasicLoadTests
   [Test]
   public async Task ShouldServeHealthEndpointsUnderLightConcurrentLoad()
   {
-    await using var driver = await TrackClinicDriver.CreateInstance();
+    await using var driver = new TrackClinicDriver();
     await driver.Start();
 
     var executionPlan = new LoadExecutionPlan
@@ -49,7 +49,7 @@ public class BasicLoadTests
   [Test]
   public async Task ShouldCreateAndRetrieveSongsUnderModerateConcurrentLoad()
   {
-    await using var driver = await TrackClinicDriver.CreateInstance();
+    await using var driver = new TrackClinicDriver();
     await driver.Start();
 
     var requestCounter = 0;

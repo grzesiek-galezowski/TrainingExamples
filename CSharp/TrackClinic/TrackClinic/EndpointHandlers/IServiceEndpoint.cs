@@ -2,5 +2,5 @@
 
 public interface IServiceEndpoint
 {
-  Task Handle(HttpContext httpContext, CancellationToken cancellationToken);
+  Task Handle(CancellationToken cancellationToken);
 }

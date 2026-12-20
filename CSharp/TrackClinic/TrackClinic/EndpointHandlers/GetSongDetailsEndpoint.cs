@@ -3,9 +3,14 @@ using Core.Maybe;
 
 namespace TrackClinic.EndpointHandlers;
 
-public class GetSongDetailsEndpoint(string name, string songName, SongDao dao, TrackClinicMetrics metrics) : IServiceEndpoint
+public class GetSongDetailsEndpoint(
+  HttpContext httpContext,
+  string name,
+  string songName,
+  SongDao dao,
+  TrackClinicMetrics metrics) : IServiceEndpoint
 {
-  public async Task Handle(HttpContext httpContext, CancellationToken cancellationToken)
+  public async Task Handle(CancellationToken cancellationToken)
   {
     var stopwatch = Stopwatch.StartNew();
     try

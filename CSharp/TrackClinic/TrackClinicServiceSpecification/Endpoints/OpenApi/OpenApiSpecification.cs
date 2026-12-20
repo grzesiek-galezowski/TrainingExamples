@@ -8,7 +8,7 @@ public class OpenApiSpecification
   public async Task ShouldBeValidAndAccessible()
   {
     // GIVEN
-    await using var driver = await TrackClinicDriver.CreateInstance();
+    await using var driver = new TrackClinicDriver();
     await driver.Start();
 
     // WHEN
@@ -24,7 +24,7 @@ public class OpenApiSpecification
   public async Task ShouldProvideScalarUi()
   {
     // GIVEN
-    await using var driver = await TrackClinicDriver.CreateInstance();
+    await using var driver = new TrackClinicDriver();
     await driver.Start();
 
     // WHEN

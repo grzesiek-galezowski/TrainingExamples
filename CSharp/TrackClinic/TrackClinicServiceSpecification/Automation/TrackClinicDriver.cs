@@ -31,12 +31,7 @@ public class TrackClinicDriver : IAsyncDisposable
     _cancellationToken,
     new ZipkinClient(SharedZipkinInstance.GetBaseAddress()));
 
-  public static async Task<TrackClinicDriver> CreateInstance()
-  {
-    return new TrackClinicDriver();
-  }
-
-  private TrackClinicDriver()
+  public TrackClinicDriver()
   {
     _databaseName = Any.String("testDb");
     _keycloakRealmName = Any.String(KeycloakConstants.RealmName);

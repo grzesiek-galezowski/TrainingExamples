@@ -5,15 +5,16 @@ using Serilog.Core;
 namespace TrackClinic.EndpointHandlers;
 
 public class LogContextEndpoint(
+  HttpContext httpContext,
   IServiceEndpoint createSongProjectEndpoint,
   ImmutableArray<ILogEventEnricher> logEventEnrichers)
   : IServiceEndpoint
 {
-  public Task Handle(HttpContext httpContext, CancellationToken cancellationToken)
+  public Task Handle(CancellationToken cancellationToken)
   {
-    using (LogContext.Push(logEventEnrichers))
+    using (LogContext.Push(logEventEnrichers)) //bug also start new activity
     {
-      return createSongProjectEndpoint.Handle(httpContext, cancellationToken);
+      return createSongProjectEndpoint.Handle(cancellationToken);
     }
   }
 }

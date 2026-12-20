@@ -3,13 +3,15 @@
 namespace TrackClinic.EndpointHandlers;
 
 public class CreateSongProjectEndpoint(
+  HttpContext httpContext,
   string artistName,
   CreateSongRequestDto? request,
-  SongDao songDao,
   ILogger logger,
-  TrackClinicMetrics metrics) : IServiceEndpoint
+  TrackClinicMetrics metrics,
+  TrackClinicCommandFactory trackClinicCommandFactory) : IServiceEndpoint
 {
-  public async Task Handle(HttpContext httpContext, CancellationToken cancellationToken)
+  //bug validate headers (e.g. accept and content-type (??))
+  public async Task Handle(CancellationToken cancellationToken)
   {
     if (request == null)
     {
@@ -29,7 +31,7 @@ public class CreateSongProjectEndpoint(
     else
     {
       var responseInProgress = new CreateSongProjectResponseInProgress(httpContext, metrics, logger);
-      await new TrackClinicCommandFactory(songDao, metrics)
+      await trackClinicCommandFactory
         .CreateSaveSongProjectCommand(artistName, request, responseInProgress)
         .Execute(cancellationToken);
     } //bug test Activity attaching to the parent

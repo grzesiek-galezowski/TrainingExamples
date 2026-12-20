@@ -15,7 +15,7 @@ public class AuthorizationSpecification
     var artistName = Any.String();
     var songName = Any.String();
 
-    await using var driver = await TrackClinicDriver.CreateInstance();
+    await using var driver = new TrackClinicDriver();
 
     await driver.Start();
 
@@ -36,7 +36,7 @@ public class AuthorizationSpecification
     var artistName = Any.String();
     var songName = Any.String();
 
-    await using var driver = await TrackClinicDriver.CreateInstance();
+    await using var driver = new TrackClinicDriver();
 
     await driver.Start();
 
@@ -57,7 +57,7 @@ public class AuthorizationSpecification
     var artistName = Any.String();
     var songName = Any.String();
 
-    await using var driver = await TrackClinicDriver.CreateInstance();
+    await using var driver = new TrackClinicDriver();
 
     await driver.Start();
 
@@ -78,7 +78,7 @@ public class AuthorizationSpecification
     var artistName = Any.String();
     var songName = Any.String();
 
-    await using var driver = await TrackClinicDriver.CreateInstance();
+    await using var driver = new TrackClinicDriver();
     driver.SetupKeycloakTokenLifespan(1.Seconds());
     driver.SetupGracePeriod(TimeSpan.Zero);
     await driver.Start();
@@ -100,7 +100,7 @@ public class AuthorizationSpecification
     var artistName = Any.String();
     var songName = Any.String();
 
-    await using var driver = await TrackClinicDriver.CreateInstance();
+    await using var driver = new TrackClinicDriver();
     driver.SetupKeycloakTokenLifespan(1.Seconds());
     await driver.Start();
 
@@ -121,7 +121,7 @@ public class AuthorizationSpecification
     var artistName = Any.String();
     var songName = Any.String();
 
-    await using var driver = await TrackClinicDriver.CreateInstance();
+    await using var driver = new TrackClinicDriver();
 
     await driver.Start();
 

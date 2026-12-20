@@ -12,7 +12,7 @@ public class ValidationSpecification
   public async Task ShouldRespondWithNotFoundWhenArtistNameIsInvalid(string? artistName)
   {
     // GIVEN
-    await using var driver = await TrackClinicDriver.CreateInstance();
+    await using var driver = new TrackClinicDriver();
     await driver.Start();
     
     // WHEN
@@ -27,7 +27,7 @@ public class ValidationSpecification
   public async Task ShouldRespondWithValidationProblemsWhenRequestIsNull()
   {
     // GIVEN
-    await using var driver = await TrackClinicDriver.CreateInstance();
+    await using var driver = new TrackClinicDriver();
     await driver.Start();
     
     // WHEN
@@ -45,7 +45,7 @@ public class ValidationSpecification
   public async Task ShouldRespondWithValidationProblemsWhenSongTitleIsInvalid(string? songTitle, string expectedMessage)
   {
     // GIVEN
-    await using var driver = await TrackClinicDriver.CreateInstance();
+    await using var driver = new TrackClinicDriver();
     await driver.Start();
     
     // WHEN

@@ -27,21 +27,32 @@ public class ServiceLogicRoot : IAsyncDisposable
     _trackClinicMetrics.Dispose();
   }
 
-  public IServiceEndpoint CreateCreateSongProjectEndpoint(string artistName, CreateSongRequestDto? request)
+  public IServiceEndpoint CreateCreateSongProjectEndpoint(string artistName, CreateSongRequestDto? request,
+    HttpContext httpContext)
   {
     return new LogContextEndpoint(
+      httpContext,
       new MeasuringEndpoint(
-        new CreateSongProjectEndpoint(artistName, request, _songDao, _logger, _trackClinicMetrics),
+        httpContext,
+        new CreateSongProjectEndpoint(
+          httpContext,
+          artistName,
+          request,
+          _logger,
+          _trackClinicMetrics,
+          new TrackClinicCommandFactory(_songDao, _trackClinicMetrics)),
         _trackClinicMetrics,
         "save"),
       [ArtistNameEnricher(artistName)]);
   }
 
-  public IServiceEndpoint CreateGetSongDetailsEndpoint(string artistName, string songName)
+  public IServiceEndpoint CreateGetSongDetailsEndpoint(HttpContext httpContext, string artistName, string songName)
   {
     return new LogContextEndpoint(
+      httpContext,
       new MeasuringEndpoint(
-        new GetSongDetailsEndpoint(artistName, songName, _songDao, _trackClinicMetrics),
+        httpContext, 
+        new GetSongDetailsEndpoint(httpContext, artistName, songName, _songDao, _trackClinicMetrics),
         _trackClinicMetrics,
         "read"),
       [ArtistNameEnricher(artistName)]);

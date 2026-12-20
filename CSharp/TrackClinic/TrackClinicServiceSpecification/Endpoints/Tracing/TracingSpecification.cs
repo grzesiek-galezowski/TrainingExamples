@@ -12,7 +12,7 @@ public class TracingSpecification
   {
     // GIVEN
     var traceId = Any.TraceId();
-    await using var driver = await TrackClinicDriver.CreateInstance();
+    await using var driver = new TrackClinicDriver();
     await driver.Start();
 
     // WHEN
@@ -31,7 +31,7 @@ public class TracingSpecification
     // GIVEN
     var healthCheckTraceId = Any.TraceId();
     var createSongTraceId = Any.TraceId();
-    await using var driver = await TrackClinicDriver.CreateInstance();
+    await using var driver = new TrackClinicDriver();
     await driver.Start();
 
     // bug metrics as well

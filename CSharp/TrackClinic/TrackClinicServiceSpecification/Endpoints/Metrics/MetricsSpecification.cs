@@ -11,7 +11,7 @@ public class MetricsSpecification
   public async Task ShouldProvidePrometheusMetrics()
   {
     // GIVEN
-    await using var driver = await TrackClinicDriver.CreateInstance();
+    await using var driver = new TrackClinicDriver();
     await driver.Start();
     var artistName = Any.String();
     var songName = Any.String();
@@ -24,8 +24,8 @@ public class MetricsSpecification
       ExpectedProblemDetails.BodyIsMissing());
 
     driver.SimulateMongoFailure();
-    (await driver.RequestCreatingSongProject(artistName, new CreateSongRequestDto(Any.String())))
-      .ShouldBeInternalServerError();  // bug is there an error handling spec for this?
+    await (await driver.RequestCreatingSongProject(artistName, new CreateSongRequestDto(Any.String())))
+      .ShouldBeServiceUnavailable(ExpectedProblemDetails.DatabaseError());  // bug is there an error handling spec for this?
     (await driver.RequestRetrievalOfProjectDetails(artistName, songName)).ShouldBeInternalServerError(); // bug is there an error handling spec for this?
 
     var response = await driver.Operations.GetMetrics();

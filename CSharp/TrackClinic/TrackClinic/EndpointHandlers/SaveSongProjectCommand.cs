@@ -12,13 +12,12 @@ public class SaveSongProjectCommand(
     try
     {
       await songDao.SaveSong(artistName, createSongRequestDto, cancellationToken);
+      await responseInProgress.ProjectSuccessfullyCreated(createSongRequestDto.Title, artistName);
     }
-    catch
+    catch(Exception e)
     {
-      trackClinicMetrics.RecordSongProjectStorageFailed(); //bug error handling (SimulateMongoDbFailure)
-      throw; //bug do not throw here
+      await responseInProgress.SavingSongProjectFailed(e);
     }
 
-    await responseInProgress.ProjectSuccessfullyCreated(createSongRequestDto.Title, artistName);
   }
 }

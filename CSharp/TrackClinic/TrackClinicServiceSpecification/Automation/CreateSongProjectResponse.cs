@@ -3,6 +3,7 @@ using AwesomeAssertions;
 using AwesomeAssertions.Execution;
 using Flurl.Http;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 
 namespace TrackClinicServiceSpecification.Automation;
 
@@ -54,6 +55,25 @@ public class CreateSongProjectResponse(IFlurlResponse flurlResponse)
         .BeOfType<JsonElement>()
         .Which.GetString().Should()
         .NotBeNullOrWhiteSpace();
+    }
+  }
+
+  public async Task ShouldBeServiceUnavailable(ProblemDetails expectedProblemDetails)
+  {
+    using (new AssertionScope())
+    {
+      //bug duplication
+      flurlResponse.StatusCode.Should().Be(503);
+      var problemDetails = await flurlResponse.GetJsonAsync<ProblemDetails>();
+     problemDetails.Should().BeEquivalentTo(
+        expectedProblemDetails,
+        options => options.Excluding(d => d.Extensions));
+      problemDetails.Extensions.Should()
+        .ContainKey("traceId")
+        .WhoseValue.Should()
+        .BeOfType<JsonElement>()
+        .Which.GetString().Should()
+        .NotBeNullOrWhiteSpace(); //bug maybe we could get this from activity.current.traceid?
     }
   }
 }

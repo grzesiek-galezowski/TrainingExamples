@@ -8,7 +8,7 @@ public class HealthCheckSpecification
   public async Task ShouldBeHealthy()
   {
     // GIVEN
-    await using var driver = await TrackClinicDriver.CreateInstance();
+    await using var driver = new TrackClinicDriver();
     await driver.Start();
 
     // WHEN
@@ -22,7 +22,7 @@ public class HealthCheckSpecification
   public async Task ShouldBeReady()
   {
     // GIVEN
-    await using var driver = await TrackClinicDriver.CreateInstance();
+    await using var driver = new TrackClinicDriver();
     await driver.Start();
 
     // WHEN
@@ -36,7 +36,7 @@ public class HealthCheckSpecification
   public async Task ShouldReportNotReadyWhenMongoIsUnavailable()
   {
     // GIVEN
-    await using var driver = await TrackClinicDriver.CreateInstance();
+    await using var driver = new TrackClinicDriver();
     await driver.Start();
 
     driver.SimulateMongoFailure();

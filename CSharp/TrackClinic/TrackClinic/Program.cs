@@ -67,8 +67,8 @@ public class Program
           "api/v1/artists/{artistName}/songs",
           async (HttpContext httpContext, string artistName, [FromBody] CreateSongRequestDto? request) =>
           {
-            await serviceLogicRoot.CreateCreateSongProjectEndpoint(artistName, request)
-              .Handle(httpContext, httpContext.RequestAborted);
+            await serviceLogicRoot.CreateCreateSongProjectEndpoint(artistName, request, httpContext)
+              .Handle(httpContext.RequestAborted);
           })
         .WithName("CreateSongProject")
         .WithTags("Songs")
@@ -83,9 +83,7 @@ public class Program
           async (HttpContext httpContext, string artistName, string songName) =>
           {
             //bug continue the refactoring to move the logic into a separate endpoint class
-            await serviceLogicRoot.CreateGetSongDetailsEndpoint(artistName, songName).Handle(
-              httpContext,
-              httpContext.RequestAborted);
+            await serviceLogicRoot.CreateGetSongDetailsEndpoint(httpContext, artistName, songName).Handle(httpContext.RequestAborted);
           })
         .WithName("GetSongDetails")
         .WithTags("Songs")

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 
 namespace TrackClinicServiceSpecification.Automation;
 
@@ -12,7 +13,7 @@ public static class ExpectedProblemDetails
     })
     {
       Detail = "Provide a JSON request body with the song project details.",
-      Status = 400,
+      Status = StatusCodes.Status400BadRequest,
       Title = "Request body is missing.",
       Type = "https://tools.ietf.org/html/rfc9110#section-15.5.1"
     };
@@ -25,10 +26,21 @@ public static class ExpectedProblemDetails
       ["title"] = [expectedMessage]
     })
     {
-      Status = 400,
+      Status = StatusCodes.Status400BadRequest,
       Type = "https://tools.ietf.org/html/rfc9110#section-15.5.1",
       Detail = "Provide a valid song title.",
       Title = "Invalid song title."
+    };
+  }
+
+  public static ProblemDetails DatabaseError()
+  {
+    return new ProblemDetails
+    {
+      Status = StatusCodes.Status503ServiceUnavailable,
+      Title = "Database Error",
+      Detail = "An error occurred while accessing the database. Please try again later.",
+      Type = "https://tools.ietf.org/html/rfc9110#section-15.6.4"
     };
   }
 }
