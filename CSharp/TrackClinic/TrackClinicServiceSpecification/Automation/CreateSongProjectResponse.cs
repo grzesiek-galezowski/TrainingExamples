@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+﻿using System.Diagnostics;
+using System.Text.Json;
 using AwesomeAssertions;
 using AwesomeAssertions.Execution;
 using Flurl.Http;
@@ -7,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace TrackClinicServiceSpecification.Automation;
 
-public class CreateSongProjectResponse(IFlurlResponse flurlResponse)
+public class CreateSongProjectResponse(IFlurlResponse flurlResponse, ActivityTraceId traceIdUsedForRequest)
 {
   public void ShouldBeSuccess()
   {
@@ -42,16 +43,17 @@ public class CreateSongProjectResponse(IFlurlResponse flurlResponse)
 
   public async Task ShouldBeValidationProblem(HttpValidationProblemDetails message)
   {
-    await ShouldBeProblemDetails(message, 400);
+    await ShouldBeProblemDetails(message, 400, traceIdUsedForRequest);
   }
 
   public async Task ShouldBeServiceUnavailable(ProblemDetails expectedProblemDetails)
   {
-    await ShouldBeProblemDetails(expectedProblemDetails, 503);
+    await ShouldBeProblemDetails(expectedProblemDetails, 503, traceIdUsedForRequest);
   }
 
-  private async Task ShouldBeProblemDetails<T>(T expectedProblemDetails, int expectedStatusCode)
-  where T : ProblemDetails
+  private async Task ShouldBeProblemDetails<T>(T expectedProblemDetails, int expectedStatusCode,
+    ActivityTraceId expectedTraceId)
+    where T : ProblemDetails
   {
     using (new AssertionScope())
     {
@@ -60,12 +62,19 @@ public class CreateSongProjectResponse(IFlurlResponse flurlResponse)
       problemDetails.Should().BeEquivalentTo(
         expectedProblemDetails,
         options => options.Excluding(d => d.Extensions));
-      problemDetails.Extensions.Should()
+      var actualTraceId = problemDetails.Extensions.Should()
         .ContainKey("traceId")
         .WhoseValue.Should()
         .BeOfType<JsonElement>()
-        .Which.GetString().Should()
-        .NotBeNullOrWhiteSpace(); //bug maybe we could get this from activity.current.traceid?
+        .Which.GetString();
+      actualTraceId.Should().NotBeNullOrWhiteSpace();
+      var traceIdFromActivity = ParseTraceId(actualTraceId);
+      traceIdFromActivity.Should().Be(expectedTraceId.ToString());
     }
+  }
+
+  private static string ParseTraceId(string actualTraceId)
+  {
+    return ActivityContext.Parse(actualTraceId, null).TraceId.ToString();
   }
 }

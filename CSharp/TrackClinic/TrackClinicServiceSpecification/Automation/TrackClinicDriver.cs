@@ -1,4 +1,5 @@
-﻿using AwesomeAssertions.Extensions;
+﻿using System.Diagnostics;
+using AwesomeAssertions.Extensions;
 using Flurl.Http;
 using Microsoft.Extensions.DependencyInjection;
 using ServiceBuildingBlocks;
@@ -106,10 +107,13 @@ public class TrackClinicDriver : IAsyncDisposable
     CreateSongRequestDto createSongRequestDto, Func<TrackClinicRequestBuilder, TrackClinicRequestBuilder> customize)
   {
     var builder = await CreateDefaultRequestBuilder($"/api/v1/artists/{artistName}/songs", customize);
+    using var activity = new Activity("create-song-project-request")
+      .SetIdFormat(ActivityIdFormat.W3C)
+      .Start();
     var flurlResponse = await builder.Build().PostJsonAsync(
       createSongRequestDto,
       cancellationToken: _cancellationToken);
-    return new CreateSongProjectResponse(flurlResponse);
+    return new CreateSongProjectResponse(flurlResponse, activity.TraceId);
   }
 
   public async Task<RetrieveProjectDetailsResponse> RetrieveProjectDetails(string artist, string songName)

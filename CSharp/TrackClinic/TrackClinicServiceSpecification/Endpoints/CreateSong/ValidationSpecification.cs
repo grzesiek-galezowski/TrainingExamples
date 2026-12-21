@@ -14,7 +14,7 @@ public class ValidationSpecification
     // GIVEN
     await using var driver = new TrackClinicDriver();
     await driver.Start();
-    
+
     // WHEN
     var response = await driver.RequestCreatingSongProject(
       artistName, Any.Instance<CreateSongRequestDto>());
@@ -29,7 +29,7 @@ public class ValidationSpecification
     // GIVEN
     await using var driver = new TrackClinicDriver();
     await driver.Start();
-    
+
     // WHEN
     var response = await driver.RequestCreatingSongProject(
       Any.String(),
