@@ -1,0 +1,7 @@
+<Project>
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <WarningsAsErrors>nullable;CS4014;CS8509</WarningsAsErrors>
+    <NoWarn>$(NoWarn);1591;CA1859</NoWarn>
+  </PropertyGroup>
+</Project>

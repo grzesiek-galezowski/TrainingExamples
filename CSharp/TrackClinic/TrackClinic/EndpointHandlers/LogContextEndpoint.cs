@@ -5,7 +5,6 @@ using Serilog.Core;
 namespace TrackClinic.EndpointHandlers;
 
 public class LogContextEndpoint(
-  HttpContext httpContext,
   IServiceEndpoint createSongProjectEndpoint,
   ImmutableArray<ILogEventEnricher> logEventEnrichers)
   : IServiceEndpoint

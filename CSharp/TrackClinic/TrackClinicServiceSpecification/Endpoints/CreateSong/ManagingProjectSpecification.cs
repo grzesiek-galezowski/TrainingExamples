@@ -63,6 +63,25 @@ public class ManagingProjectSpecification
     await response1.ShouldHaveContentEquivalentTo(SongDetailsDto.Initial(artistName, songName1));
     await response2.ShouldHaveContentEquivalentTo(SongDetailsDto.Initial(artistName, songName2));
   }
+
+  [Test]
+  public async Task ShouldXXXXXXXXXXXXXXXXWhenAddingTheSameSongTwice()
+  {
+    // GIVEN
+    var artistName = Any.String();
+    var songName = Any.String();
+    await using var driver = new TrackClinicDriver();
+  
+    await driver.Start();
+  
+    // WHEN
+    var firstResponse = await driver.CreateSongProject(artistName, new CreateSongRequestDto(songName));
+    var secondResponse = await driver.CreateSongProject(artistName, new CreateSongRequestDto(songName));
+  
+    // THEN
+    firstResponse.ShouldContainLinkTo(artistName, songName);
+    secondResponse.ShouldContainLinkTo(artistName, songName); //bug what?
+  }
 }
 
 //bug validation tests + functionality

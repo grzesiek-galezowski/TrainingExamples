@@ -13,62 +13,29 @@ public class CreateSongProjectEndpoint(
   //bug validate headers (e.g. accept and content-type (??))
   public async Task Handle(CancellationToken cancellationToken)
   {
-    if (request == null)
+    await (CreateSongProjectRequestData.Parse(request) switch
     {
-      metrics.RecordSongProjectValidationRejected();
-      await NullBodyResult().ExecuteAsync(httpContext);
-    }
-    else if (request.Title == null) //bug
-    {
-      metrics.RecordSongProjectValidationRejected();
-      await NullSongTitleResult().ExecuteAsync(httpContext);
-    }
-    else if (request.Title.IsWhiteSpace())
-    {
-      metrics.RecordSongProjectValidationRejected();
-      await WhitespaceSongTitleResult().ExecuteAsync(httpContext);
-    }
-    else
-    {
-      var responseInProgress = new CreateSongProjectResponseInProgress(httpContext, metrics, logger);
-      await trackClinicCommandFactory
-        .CreateSaveSongProjectCommand(artistName, request, responseInProgress)
-        .Execute(cancellationToken);
-    } //bug test Activity attaching to the parent
+      CreateSongProjectRequestData.Success success => Save(success.Request, cancellationToken),
+      CreateSongProjectRequestData.MissingBody => RejectRequestWith(Problems.NullBodyResult()),
+      CreateSongProjectRequestData.MissingTitle => RejectRequestWith(Problems.NullSongTitleResult()),
+      CreateSongProjectRequestData.EmptyTitle => RejectRequestWith(Problems.WhitespaceSongTitleResult())
+    });
+  }
+
+  private Task RejectRequestWith(IResult result)
+  {
+    //bug test Activity attaching to the parent
+    metrics.RecordSongProjectValidationRejected();
+    return result.ExecuteAsync(httpContext);
+  }
+
+  private Task Save(CreateSongProjectRequestData requestData, CancellationToken cancellationToken)
+  {
+    var responseInProgress = new CreateSongProjectResponseInProgress(httpContext, metrics, logger);
+    return trackClinicCommandFactory
+      .CreateSaveSongProjectCommand(artistName, requestData, responseInProgress)
+      .Execute(cancellationToken);
   }
 
   //bug test exception handler
-
-  private static IResult WhitespaceSongTitleResult()
-  {
-    return Results.ValidationProblem(
-      new Dictionary<string, string[]>
-      {
-        ["title"] = ["The song title cannot be empty."]
-      },
-      detail: "Provide a valid song title.",
-      title: "Invalid song title.");
-  }
-
-  private static IResult NullSongTitleResult()
-  {
-    return Results.ValidationProblem(
-      new Dictionary<string, string[]>
-      {
-        ["title"] = ["The song title cannot be null."]
-      },
-      detail: "Provide a valid song title.",
-      title: "Invalid song title.");
-  }
-
-  private static IResult NullBodyResult()
-  {
-    return Results.ValidationProblem(
-      new Dictionary<string, string[]>
-      {
-        ["request"] = ["A request body is required."]
-      },
-      detail: "Provide a JSON request body with the song project details.",
-      title: "Request body is missing.");
-  }
 }

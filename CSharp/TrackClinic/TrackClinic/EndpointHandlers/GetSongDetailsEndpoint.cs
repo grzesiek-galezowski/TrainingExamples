@@ -32,7 +32,7 @@ public class GetSongDetailsEndpoint(
     catch
     {
       metrics.RecordSongLookupFailed();
-      throw;
+      throw; //bug add this scenario
     }
     finally
     {

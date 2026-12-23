@@ -19,6 +19,11 @@ public class ServiceLogicRoot : IAsyncDisposable
     _songDao = new SongDao(MongoClient, new MongoUrl(connectionString).DatabaseName);
   }
 
+  public async Task EnsureDbConfigured(CancellationToken cancellationToken)
+  {
+    await _songDao.EnsureIndexesAsync(cancellationToken);
+  }
+
   public MongoClient MongoClient { get; }
 
   public async ValueTask DisposeAsync()
@@ -31,16 +36,14 @@ public class ServiceLogicRoot : IAsyncDisposable
     HttpContext httpContext)
   {
     return new LogContextEndpoint(
-      httpContext,
       new MeasuringEndpoint(
-        httpContext,
         new CreateSongProjectEndpoint(
           httpContext,
           artistName,
           request,
           _logger,
           _trackClinicMetrics,
-          new TrackClinicCommandFactory(_songDao, _trackClinicMetrics)),
+          new TrackClinicCommandFactory(_songDao)),
         _trackClinicMetrics,
         "save"),
       [ArtistNameEnricher(artistName)]);
@@ -49,9 +52,7 @@ public class ServiceLogicRoot : IAsyncDisposable
   public IServiceEndpoint CreateGetSongDetailsEndpoint(HttpContext httpContext, string artistName, string songName)
   {
     return new LogContextEndpoint(
-      httpContext,
       new MeasuringEndpoint(
-        httpContext, 
         new GetSongDetailsEndpoint(httpContext, artistName, songName, _songDao, _trackClinicMetrics),
         _trackClinicMetrics,
         "read"),

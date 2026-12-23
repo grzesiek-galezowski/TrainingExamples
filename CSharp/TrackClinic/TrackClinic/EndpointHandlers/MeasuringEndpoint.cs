@@ -3,7 +3,6 @@
 namespace TrackClinic.EndpointHandlers;
 
 public class MeasuringEndpoint(
-  HttpContext httpContext,
   IServiceEndpoint innerEndpoint,
   TrackClinicMetrics metrics,
   string operation) : IServiceEndpoint

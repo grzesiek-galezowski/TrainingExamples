@@ -11,6 +11,17 @@ public class SongDao(MongoClient mongoClient, string databaseName)
       .GetDatabase(databaseName)
       .GetCollection<SongDetailsDto>("Songs");
 
+  public Task EnsureIndexesAsync(CancellationToken cancellationToken)
+  {
+    var keys = Builders<SongDetailsDto>.IndexKeys
+      .Ascending(song => song.Artist)
+      .Ascending(song => song.Title);
+
+    return _collection.Indexes.CreateOneAsync(
+      new CreateIndexModel<SongDetailsDto>(keys, new CreateIndexOptions { Unique = true }),
+      cancellationToken: cancellationToken);
+  }
+
   public async Task<Maybe<SongDetailsDto>> ReadSong(string artistName, string songName,
     CancellationToken cancellationToken)
   {
@@ -18,7 +29,8 @@ public class SongDao(MongoClient mongoClient, string databaseName)
       .FirstOrDefaultAsync(cancellationToken)).ToMaybe();
   }
 
-  public async Task SaveSong(string artistName, CreateSongRequestDto request, CancellationToken cancellationToken)
+  public async Task SaveSong(string artistName, CreateSongProjectRequestData request,
+    CancellationToken cancellationToken)
   {
     var song = SongDetailsDto.Initial(artistName, request.Title);
     await _collection.InsertOneAsync(song, cancellationToken: cancellationToken);

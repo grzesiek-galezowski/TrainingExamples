@@ -93,6 +93,8 @@ public class Program
         .Produces(StatusCodes.Status404NotFound)
         .RequireAuthorization(AuthorizationConfiguration.DefaultPolicyName);
 
+      await serviceLogicRoot.EnsureDbConfigured(CancellationToken.None);
+
       await app.RunAsync();
     }
     catch (Exception ex)

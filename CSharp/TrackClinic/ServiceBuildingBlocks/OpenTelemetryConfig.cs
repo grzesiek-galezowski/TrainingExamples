@@ -11,6 +11,5 @@ public record OpenTelemetryConfig
   public void Validate()
   {
     ArgumentNullException.ThrowIfNull(Endpoint);
-    ArgumentNullException.ThrowIfNull(Protocol);
   }
 }

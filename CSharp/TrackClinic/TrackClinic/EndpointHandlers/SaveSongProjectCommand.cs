@@ -1,8 +1,7 @@
 ﻿namespace TrackClinic.EndpointHandlers;
 
 public class SaveSongProjectCommand(
-  TrackClinicMetrics trackClinicMetrics,
-  CreateSongRequestDto createSongRequestDto,
+  CreateSongProjectRequestData createSongRequest,
   string artistName,
   SongDao songDao,
   CreateSongProjectResponseInProgress responseInProgress)
@@ -11,8 +10,8 @@ public class SaveSongProjectCommand(
   {
     try
     {
-      await songDao.SaveSong(artistName, createSongRequestDto, cancellationToken);
-      await responseInProgress.ProjectSuccessfullyCreated(createSongRequestDto.Title, artistName);
+      await songDao.SaveSong(artistName, createSongRequest, cancellationToken);
+      await responseInProgress.ProjectSuccessfullyCreated(createSongRequest.Title, artistName);
     }
     catch(Exception e)
     {
