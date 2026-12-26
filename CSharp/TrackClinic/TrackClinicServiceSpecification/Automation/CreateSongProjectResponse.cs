@@ -77,4 +77,16 @@ public class CreateSongProjectResponse(IFlurlResponse flurlResponse, ActivityTra
   {
     return ActivityContext.Parse(actualTraceId, null).TraceId.ToString();
   }
+
+  public async Task ShouldBeDuplicateEntryConflict(string artistName, string title)
+  {
+    await ShouldBeProblemDetails(
+      new ProblemDetails
+      {
+        Status = StatusCodes.Status409Conflict,
+        Title = "Song Project Already Exists",
+        Detail = $"A song project with the title '{title}' already exists for artist '{artistName}'.",
+        Type = "https://tools.ietf.org/html/rfc9110#section-15.5.10"
+      }, 409, traceIdUsedForRequest);
+  }
 }

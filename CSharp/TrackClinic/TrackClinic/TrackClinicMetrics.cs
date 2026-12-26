@@ -47,4 +47,9 @@ public sealed class TrackClinicMetrics : IDisposable
     _songDatabaseOperationDuration.Record(
       duration.TotalSeconds,
       new KeyValuePair<string, object?>("operation", operation));
+
+  public void RecordSongProjectAlreadyExists()
+  {
+    RecordSongProjectOperation("already_exists");
+  }
 }

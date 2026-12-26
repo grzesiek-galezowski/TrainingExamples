@@ -2,6 +2,7 @@ using System.Text.Json;
 using Aspire.Hosting.Dotnet;
 using AtmaFileSystem;
 using AtmaFileSystem.IO;
+using MongoDB.Driver;
 
 namespace TrackClinic.AppHost;
 
@@ -130,10 +131,14 @@ public partial class Program
     ReferenceExpression authority,
     ReferenceExpression metadata)
   {
+    const string databaseName = "TrackClinic";
     var mongoPassword = builder.AddParameter("mongodb-password", value: "admin"); // not production use
     var mongodb = builder.AddMongoDB("mongodb", password: mongoPassword)
       .WithDataVolume() // to mount a volume to persist data across container restarts
-      .AddDatabase("TrackClinic");
+      .AddDatabase(databaseName);
+    
+    DropDatabaseOnMongoContainerReady(builder, mongodb, databaseName);
+    
     var trackClinic = builder.AddDotnetProject(
         "TrackClinicService",
         ResolveAppHostPath("../TrackClinic/TrackClinic.csproj"))
@@ -150,6 +155,17 @@ public partial class Program
       .WaitFor(mongodb)
       .WaitFor(zipkin);
     return trackClinic;
+  }
+
+  private static void DropDatabaseOnMongoContainerReady(IDistributedApplicationBuilder builder, IResourceBuilder<MongoDBDatabaseResource> mongodb,
+    string databaseName)
+  {
+    builder.Eventing.Subscribe<ResourceReadyEvent>(mongodb.Resource, async (_, cancellationToken) =>
+    {
+      var connectionString = await mongodb.Resource.ConnectionStringExpression.GetValueAsync(cancellationToken);
+      using var mongoClient = new MongoClient(connectionString);
+      await mongoClient.DropDatabaseAsync(databaseName, cancellationToken);
+    });
   }
 
   private static string ResolveAppHostPath(string relativePath)

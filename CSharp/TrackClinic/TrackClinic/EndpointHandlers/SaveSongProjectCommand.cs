@@ -10,8 +10,18 @@ public class SaveSongProjectCommand(
   {
     try
     {
-      await songDao.SaveSong(artistName, createSongRequest, cancellationToken);
-      await responseInProgress.ProjectSuccessfullyCreated(createSongRequest.Title, artistName);
+      await songDao.SaveSong(
+        artistName,
+        createSongRequest,
+        async () =>
+        {
+          await responseInProgress.SongProjectAlreadyExists(createSongRequest.Title, artistName);
+        },
+        async () =>
+        {
+          await responseInProgress.ProjectSuccessfullyCreated(createSongRequest.Title, artistName);
+        },
+        cancellationToken);
     }
     catch(Exception e)
     {

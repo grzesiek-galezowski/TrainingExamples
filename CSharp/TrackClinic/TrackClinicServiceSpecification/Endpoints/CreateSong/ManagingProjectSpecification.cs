@@ -65,22 +65,23 @@ public class ManagingProjectSpecification
   }
 
   [Test]
-  public async Task ShouldXXXXXXXXXXXXXXXXWhenAddingTheSameSongTwice()
+  public async Task ShouldRespondWithConflictWhenAddingTheSameSongTwice()
   {
     // GIVEN
     var artistName = Any.String();
     var songName = Any.String();
+    var createSongRequestDto = new CreateSongRequestDto(songName);
     await using var driver = new TrackClinicDriver();
   
     await driver.Start();
   
     // WHEN
-    var firstResponse = await driver.CreateSongProject(artistName, new CreateSongRequestDto(songName));
-    var secondResponse = await driver.CreateSongProject(artistName, new CreateSongRequestDto(songName));
+    var firstResponse = await driver.CreateSongProject(artistName, createSongRequestDto);
+    var secondResponse = await driver.RequestCreatingSongProject(artistName, createSongRequestDto);
   
     // THEN
     firstResponse.ShouldContainLinkTo(artistName, songName);
-    secondResponse.ShouldContainLinkTo(artistName, songName); //bug what?
+    await secondResponse.ShouldBeDuplicateEntryConflict(artistName, songName);
   }
 }
 

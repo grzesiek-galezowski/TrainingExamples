@@ -30,9 +30,19 @@ public class SongDao(MongoClient mongoClient, string databaseName)
   }
 
   public async Task SaveSong(string artistName, CreateSongProjectRequestData request,
+    Func<Task> onDuplicateKey,
+    Func<Task> onSuccess,
     CancellationToken cancellationToken)
   {
-    var song = SongDetailsDto.Initial(artistName, request.Title);
-    await _collection.InsertOneAsync(song, cancellationToken: cancellationToken);
+    try
+    {
+      var song = SongDetailsDto.Initial(artistName, request.Title);
+      await _collection.InsertOneAsync(song, cancellationToken: cancellationToken);
+      await onSuccess();
+    }
+    catch (MongoWriteException e) when (e.WriteError.Category == ServerErrorCategory.DuplicateKey)
+    {
+      await onDuplicateKey();
+    }
   }
 }
