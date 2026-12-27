@@ -3,6 +3,7 @@ using Aspire.Hosting;
 using Aspire.Hosting.Testing;
 using AwesomeAssertions.Extensions;
 using Flurl.Http;
+using Microsoft.Extensions.Hosting;
 using ServiceSpecificationBuildingBlocks.Operations;
 using ServiceSpecificationBuildingBlocks.Zipkin;
 using TrackClinic.AppHost;
@@ -83,6 +84,7 @@ public class AppHostDriver : IAsyncDisposable
 
     var builder = await DistributedApplicationTestingBuilder
       .CreateAsync<Program>(cancellationToken);
+    builder.Environment.EnvironmentName = Environments.Development;
     var application = await builder.BuildAsync(cancellationToken);
     return new AppHostDriver(application, cancellationTokenSource);
   }
