@@ -6,7 +6,7 @@ namespace ServiceSpecificationBuildingBlocks.Operations;
 public class HealthDriverExtension(
   FlurlClient client,
   string healthyString,
-  IHealthcheckTestCondition healthcheckTestCondition,
+  IHealthCheckTestCondition healthCheckTestCondition,
   CancellationToken cancellationToken
 )
 {
@@ -14,7 +14,7 @@ public class HealthDriverExtension(
   {
     return new HealthResponse(
       await client.Request(urlSegment).AllowAnyHttpStatus().GetAsync(cancellationToken: cancellationToken),
-      healthcheckTestCondition);
+      healthCheckTestCondition);
   }
 
   public async Task WaitForHealthCheck(string urlSegment, TimeSpan timeout)

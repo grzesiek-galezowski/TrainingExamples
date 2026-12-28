@@ -3,22 +3,22 @@ using Core.NullableReferenceTypesExtensions;
 
 namespace ServiceSpecificationBuildingBlocks.Operations;
 
-public interface IHealthcheckTestCondition
+public interface IHealthCheckTestCondition
 {
   bool IsSatisfied(string actual);
 
-  static IHealthcheckTestCondition Text(string expected)
+  static IHealthCheckTestCondition Text(string expected)
   {
     return new RawTextCondition(expected);
   }
 
-  static IHealthcheckTestCondition Json(string expected)
+  static IHealthCheckTestCondition Json(string expected)
   {
     return new JsonCondition(expected);
   }
 }
 
-public class RawTextCondition(string expected) : IHealthcheckTestCondition
+public class RawTextCondition(string expected) : IHealthCheckTestCondition
 {
   public bool IsSatisfied(string actual)
   {
@@ -26,7 +26,7 @@ public class RawTextCondition(string expected) : IHealthcheckTestCondition
   }
 }
 
-public class JsonCondition(string json) : IHealthcheckTestCondition
+public class JsonCondition(string json) : IHealthCheckTestCondition
 {
   public bool IsSatisfied(string actual)
   {

@@ -82,7 +82,7 @@ public class TrackClinicDriver : IAsyncDisposable
     var builder = await CreateDefaultRequestBuilder(urlSegment, customize);
     return new HealthResponse(
       await builder.Build().GetAsync(cancellationToken: _cancellationToken),
-      IHealthcheckTestCondition.Text("Healthy"));
+      IHealthCheckTestCondition.Text("Healthy"));
   }
 
   public async Task<CreateSongProjectResponse> CreateSongProject(string artistName,

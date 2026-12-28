@@ -12,7 +12,7 @@ namespace TrackClinic.AppHostSpecification.Automation;
 
 public class AppHostDriver : IAsyncDisposable
 {
-  private static readonly TimeSpan HealthcheckTimeout = 60.Seconds();
+  private static readonly TimeSpan HealthCheckTimeout = 60.Seconds();
   private readonly DistributedApplication _application;
   private readonly CancellationTokenSource _cancellationTokenSource;
   private readonly CancellationToken _cancellationToken;
@@ -27,19 +27,19 @@ public class AppHostDriver : IAsyncDisposable
   public HealthDriverExtension DemoUiHealth => new(
     _demoUiClient.Value,
     "Healthy",
-    IHealthcheckTestCondition.Text("Healthy"),
+    IHealthCheckTestCondition.Text("Healthy"),
     _cancellationToken);
 
   public HealthDriverExtension TrackClinicHealth => new(
     _trackClinicClient.Value,
     "Healthy",
-    IHealthcheckTestCondition.Text("Healthy"),
+    IHealthCheckTestCondition.Text("Healthy"),
     _cancellationToken);
 
   public HealthDriverExtension PrometheusHealth => new(
     _prometheusClient.Value,
     "Prometheus Server is Healthy.\n",
-    IHealthcheckTestCondition.Text("Prometheus Server is Healthy.\n"),
+    IHealthCheckTestCondition.Text("Prometheus Server is Healthy.\n"),
     _cancellationToken);
 
   public HealthDriverExtension ZipkinHealthCheck => new(
@@ -60,7 +60,7 @@ public class AppHostDriver : IAsyncDisposable
       }
     }
     """,
-    IHealthcheckTestCondition.Json(
+    IHealthCheckTestCondition.Json(
       """
       {
         "status" : "UP",
@@ -86,7 +86,7 @@ public class AppHostDriver : IAsyncDisposable
       "database": "ok"
     }
     """,
-    IHealthcheckTestCondition.Json(
+    IHealthCheckTestCondition.Json(
       """
       {
         "database": "ok"
@@ -136,12 +136,12 @@ public class AppHostDriver : IAsyncDisposable
   public async Task Start()
   {
     await _application.StartAsync(_cancellationToken);
-    await DemoUiHealth.WaitForHealthCheck("/health/ready", HealthcheckTimeout);
-    await TrackClinicHealth.WaitForHealthCheck("/health/ready", HealthcheckTimeout);
-    await ZipkinHealthCheck.WaitForHealthCheck("health", HealthcheckTimeout);
-    await GrafanaHealthCheck.WaitForHealthCheck("/api/health", HealthcheckTimeout);
-    await PrometheusHealth.WaitForHealthCheck("/-/healthy", HealthcheckTimeout);
-    await WaitForKeycloakRealmReady(HealthcheckTimeout);
+    await DemoUiHealth.WaitForHealthCheck("/health/ready", HealthCheckTimeout);
+    await TrackClinicHealth.WaitForHealthCheck("/health/ready", HealthCheckTimeout);
+    await ZipkinHealthCheck.WaitForHealthCheck("health", HealthCheckTimeout);
+    await GrafanaHealthCheck.WaitForHealthCheck("/api/health", HealthCheckTimeout);
+    await PrometheusHealth.WaitForHealthCheck("/-/healthy", HealthCheckTimeout);
+    await WaitForKeycloakRealmReady(HealthCheckTimeout);
   }
 
   public async ValueTask DisposeAsync()

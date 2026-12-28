@@ -32,7 +32,7 @@ public class DemoUiDriver : IAsyncDisposable
   public HealthDriverExtension Health => new(
     _client.Value,
     "Healthy",
-    IHealthcheckTestCondition.Text("Healthy"),
+    IHealthCheckTestCondition.Text("Healthy"),
     _cancellationToken);
 
   public TrackClinicDriverExtension TrackClinic => new(_trackClinicMock, _trackClinicMockPriority--);

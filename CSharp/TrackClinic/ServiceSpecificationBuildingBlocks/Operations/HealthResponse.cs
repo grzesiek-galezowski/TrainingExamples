@@ -4,7 +4,7 @@ using Flurl.Http;
 
 namespace ServiceSpecificationBuildingBlocks.Operations;
 
-public class HealthResponse(IFlurlResponse response, IHealthcheckTestCondition condition)
+public class HealthResponse(IFlurlResponse response, IHealthCheckTestCondition condition)
 {
   public async Task ShouldBeHealthy()
   {
