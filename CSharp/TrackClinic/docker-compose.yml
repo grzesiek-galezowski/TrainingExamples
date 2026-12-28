@@ -1,6 +1,6 @@
 services:
   mongodb:
-    image: mongo:latest
+    image: mongo:9.0
     container_name: track-clinic-mongodb
     ports:
       - "27017:27017"
@@ -8,7 +8,7 @@ services:
       - mongodb_data:/data/db
 
   prometheus:
-    image: prom/prometheus:latest
+    image: prom/prometheus:v3.17.0
     container_name: track-clinic-prometheus
     ports:
       - "9090:9090"
@@ -23,7 +23,7 @@ services:
       - "9411:9411"
 
   grafana:
-    image: grafana/grafana:latest
+    image: grafana/grafana:13.3.0
     container_name: track-clinic-grafana
     ports:
       - "3000:3000"

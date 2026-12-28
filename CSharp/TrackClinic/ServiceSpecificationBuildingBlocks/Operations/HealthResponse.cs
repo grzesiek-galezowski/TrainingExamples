@@ -1,14 +1,15 @@
-﻿using AwesomeAssertions;
+﻿using System.Text.Json;
+using AwesomeAssertions;
 using Flurl.Http;
 
 namespace ServiceSpecificationBuildingBlocks.Operations;
 
-public class HealthResponse(IFlurlResponse response, string healthyString)
+public class HealthResponse(IFlurlResponse response, IHealthcheckTestCondition condition)
 {
   public async Task ShouldBeHealthy()
   {
     response.StatusCode.Should().Be(200);
-    (await response.GetStringAsync()).Should().Be(healthyString);
+    (await IsBodyHealthy()).Should().BeTrue();
   }
 
   public async Task ShouldBeUnhealthy()
@@ -19,9 +20,14 @@ public class HealthResponse(IFlurlResponse response, string healthyString)
 
   public async Task<bool> IsHealthy()
   {
-    return response.StatusCode == 200 && await response.GetStringAsync() == healthyString;
+    return response.StatusCode == 200 && await IsBodyHealthy();
   }
-  
+
+  private async Task<bool> IsBodyHealthy()
+  {
+    return condition.IsSatisfied(await response.GetStringAsync());
+  }
+
   public async Task<string> GetStatusMessage()
   {
     return $"HealthResponse: {response.StatusCode} + {await response.GetStringAsync()}";

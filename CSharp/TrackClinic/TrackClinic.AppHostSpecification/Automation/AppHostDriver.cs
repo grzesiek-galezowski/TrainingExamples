@@ -24,12 +24,22 @@ public class AppHostDriver : IAsyncDisposable
   private readonly Lazy<FlurlClient> _prometheusClient;
   private readonly Lazy<FlurlClient> _keycloakClient;
 
-  public HealthDriverExtension DemoUiHealth => new(_demoUiClient.Value, "Healthy", _cancellationToken);
-  public HealthDriverExtension TrackClinicHealth => new(_trackClinicClient.Value, "Healthy", _cancellationToken);
+  public HealthDriverExtension DemoUiHealth => new(
+    _demoUiClient.Value,
+    "Healthy",
+    IHealthcheckTestCondition.Text("Healthy"),
+    _cancellationToken);
+
+  public HealthDriverExtension TrackClinicHealth => new(
+    _trackClinicClient.Value,
+    "Healthy",
+    IHealthcheckTestCondition.Text("Healthy"),
+    _cancellationToken);
 
   public HealthDriverExtension PrometheusHealth => new(
     _prometheusClient.Value,
     "Prometheus Server is Healthy.\n",
+    IHealthcheckTestCondition.Text("Prometheus Server is Healthy.\n"),
     _cancellationToken);
 
   public HealthDriverExtension ZipkinHealthCheck => new(
@@ -50,17 +60,38 @@ public class AppHostDriver : IAsyncDisposable
       }
     }
     """,
+    IHealthcheckTestCondition.Json(
+      """
+      {
+        "status" : "UP",
+        "zipkin" : {
+          "status" : "UP",
+          "details" : {
+            "OpenTelemetryHttpCollector{}" : {
+              "status" : "UP"
+            },
+            "InMemoryStorage{}" : {
+              "status" : "UP"
+            }
+          }
+        }
+      }
+      """),
     _cancellationToken);
 
   public HealthDriverExtension GrafanaHealthCheck => new(
     _grafanaClient.Value,
     """
     {
-      "database": "ok",
-      "version": "13.3.0",
-      "commit": "6f8ce3c693b493043ebcd4787566d2b6b118b0f0"
+      "database": "ok"
     }
     """,
+    IHealthcheckTestCondition.Json(
+      """
+      {
+        "database": "ok"
+      }
+      """),
     _cancellationToken);
 
   public GuiDriverExtension Gui => new(DemoUiBaseAddress);

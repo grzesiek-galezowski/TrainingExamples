@@ -81,7 +81,7 @@ public partial class Program
       await targetsDirectory.Add(fileName).WriteAllTextAsync(JsonSerializer.Serialize(targets), _);
     });
 
-    return builder.AddContainer("prometheus", "prom/prometheus", "latest")
+    return builder.AddContainer("prometheus", "prom/prometheus", "v3.17.0")
       .WithHttpEndpoint(targetPort: 9090, name: "http")
       .WithHttpHealthCheck("/-/healthy")
       .WithBindMount(ResolveAppHostPath(Path.Combine("..", "prometheus.yml")), "/etc/prometheus/prometheus.yml")
@@ -97,7 +97,7 @@ public partial class Program
 
   private static IResourceBuilder<ContainerResource> CreateGrafana(IDistributedApplicationBuilder builder, IResourceBuilder<ContainerResource> prometheus, IResourceBuilder<ContainerResource> zipkin)
   {
-    return builder.AddContainer("grafana", "grafana/grafana", "latest")
+    return builder.AddContainer("grafana", "grafana/grafana", "13.3.0")
       .WithHttpEndpoint(targetPort: 3000, name: "http")
       .WithBindMount(ResolveAppHostPath(Path.Combine("..", "grafana", "provisioning")), "/etc/grafana/provisioning")
       .WithEnvironment("GF_SECURITY_ADMIN_USER", "admin")

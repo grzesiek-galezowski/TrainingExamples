@@ -3,13 +3,18 @@ using NUnit.Framework;
 
 namespace ServiceSpecificationBuildingBlocks.Operations;
 
-public class HealthDriverExtension(FlurlClient client, string healthyString, CancellationToken cancellationToken)
+public class HealthDriverExtension(
+  FlurlClient client,
+  string healthyString,
+  IHealthcheckTestCondition healthcheckTestCondition,
+  CancellationToken cancellationToken
+)
 {
   public async Task<HealthResponse> RequestHealthCheck(string urlSegment)
   {
     return new HealthResponse(
       await client.Request(urlSegment).AllowAnyHttpStatus().GetAsync(cancellationToken: cancellationToken),
-      healthyString);
+      healthcheckTestCondition);
   }
 
   public async Task WaitForHealthCheck(string urlSegment, TimeSpan timeout)
