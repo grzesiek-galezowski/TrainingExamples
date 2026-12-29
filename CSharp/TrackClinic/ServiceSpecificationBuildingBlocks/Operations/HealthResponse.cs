@@ -1,5 +1,5 @@
-﻿using System.Text.Json;
-using AwesomeAssertions;
+﻿using AwesomeAssertions;
+using Core.NullableReferenceTypesExtensions;
 using Flurl.Http;
 
 namespace ServiceSpecificationBuildingBlocks.Operations;
@@ -9,21 +9,24 @@ public class HealthResponse(IFlurlResponse response, IHealthCheckTestCondition c
   public async Task ShouldBeHealthy()
   {
     response.StatusCode.Should().Be(200);
-    (await IsBodyHealthy()).Should().BeTrue();
+    var result = await IsBodyHealthy();
+    result.Value.Should().Be(HealthCheckMatchResult.Success);
   }
 
   public async Task ShouldBeUnhealthy()
   {
     response.StatusCode.Should().Be(503);
-    (await response.GetStringAsync()).Should().Be("Unhealthy");
+    new RawTextCondition("Unhealthy").IsSatisfied((await response.GetStringAsync())).Value
+      .Should().Be(HealthCheckMatchResult.Success);
   }
 
   public async Task<bool> IsHealthy()
   {
-    return response.StatusCode == 200 && await IsBodyHealthy();
+    return response.StatusCode == 200 &&
+           (await IsBodyHealthy()).Value.OrThrow().Equals(HealthCheckMatchResult.Success);
   }
 
-  private async Task<bool> IsBodyHealthy()
+  private async Task<HealthCheckMatchResult> IsBodyHealthy()
   {
     return condition.IsSatisfied(await response.GetStringAsync());
   }
