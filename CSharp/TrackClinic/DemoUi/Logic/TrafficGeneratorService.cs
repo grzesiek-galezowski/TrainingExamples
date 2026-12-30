@@ -4,7 +4,7 @@ namespace DemoUi.Logic;
 
 public class TrafficGeneratorService(
   TrackClinicApiClient client,
-  ILogger<TrafficGeneratorService> logger,
+  Serilog.ILogger logger,
   TrafficMetrics trafficMetrics,
   TrafficLogs trafficLogs,
   ContinuousTrafficTask continuousTrafficTask)
@@ -33,39 +33,37 @@ public class TrafficGeneratorService(
     await observer.Refresh();
     return result;
   }
-  
+
   public async Task RunBatch(int scenarioCount, int concurrency, int delayMs, IStateChangeObserver observer,
     CancellationToken cancellationToken)
   {
-    var semaphore = new SemaphoreSlim(concurrency, concurrency);
-    var tasks = new List<Task>();
-
-    for (var i = 0; i < scenarioCount; i++)
-    {
-      await semaphore.WaitAsync(cancellationToken);
-      tasks.Add(Task.Run(async () =>
+    await Parallel.ForAsync(
+      0,
+      scenarioCount,
+      new ParallelOptions
+      {
+        MaxDegreeOfParallelism = concurrency,
+        CancellationToken = cancellationToken
+      },
+      async (_, ct) =>
       {
         try
         {
           var preset = SeededScenarioPreset.CreateRandomInstanceWithConsistentId();
-          var result = await client.ExecuteScenarioAsync(preset.Artist, preset.Song1, preset.Song2, cancellationToken);
+          var result = await client.ExecuteScenarioAsync(
+            preset.Artist,
+            preset.Song1,
+            preset.Song2,
+            ct);
           trafficMetrics.RecordScenarioResult(trafficLogs, result);
 
-          await Task.Delay(delayMs, cancellationToken);
+          await Task.Delay(delayMs, ct);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
-          logger.LogError(ex, "Error in batch scenario worker");
+          logger.Error(ex, "Error in batch scenario worker");
         }
-        finally
-        {
-          semaphore.Release();
-        }
-      },
-      cancellationToken));
-    }
-
-    await Task.WhenAll(tasks);
+      });
     await observer.Refresh();
   }
 
@@ -79,11 +77,11 @@ public class TrafficGeneratorService(
     await _continuousTask.StopAsync(observer);
   }
 
-  public void ResetStats(IStateChangeObserver observer)
+  public async Task ResetStats(IStateChangeObserver observer)
   {
     trafficMetrics.Reset();
     trafficLogs.Reset();
-    observer.Refresh();
+    await observer.Refresh();
   }
 
   public async ValueTask DisposeAsync()

@@ -72,13 +72,13 @@ public class ManagingProjectSpecification
     var songName = Any.String();
     var createSongRequestDto = new CreateSongRequestDto(songName);
     await using var driver = new TrackClinicDriver();
-  
+
     await driver.Start();
-  
+
     // WHEN
     var firstResponse = await driver.CreateSongProject(artistName, createSongRequestDto);
     var secondResponse = await driver.RequestCreatingSongProject(artistName, createSongRequestDto);
-  
+
     // THEN
     firstResponse.ShouldContainLinkTo(artistName, songName);
     await secondResponse.ShouldBeDuplicateEntryConflict(artistName, songName);

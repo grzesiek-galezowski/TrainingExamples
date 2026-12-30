@@ -9,7 +9,7 @@ public sealed record CreateSongProjectRequestData
 
   public string Title { get; }
 
-  public union ParseResult(Success, MissingBody, MissingTitle, EmptyTitle);
+  public readonly union ParseResult(Success, MissingBody, MissingTitle, EmptyTitle);
   public sealed record Success(CreateSongProjectRequestData Request);
   public sealed record MissingBody;
   public sealed record MissingTitle;

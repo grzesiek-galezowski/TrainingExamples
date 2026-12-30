@@ -9,11 +9,11 @@ public class LogContextEndpoint(
   ImmutableArray<ILogEventEnricher> logEventEnrichers)
   : IServiceEndpoint
 {
-  public Task Handle(CancellationToken cancellationToken)
+  public async Task Handle(CancellationToken cancellationToken)
   {
     using (LogContext.Push(logEventEnrichers)) //bug also start new activity
     {
-      return createSongProjectEndpoint.Handle(cancellationToken);
+      await createSongProjectEndpoint.Handle(cancellationToken);
     }
   }
 }

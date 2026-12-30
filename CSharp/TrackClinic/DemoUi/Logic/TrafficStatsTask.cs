@@ -1,3 +1,5 @@
+using ILogger = Serilog.ILogger;
+
 namespace DemoUi.Logic;
 
 internal interface ITrafficStatsTask
@@ -11,35 +13,37 @@ internal sealed class TrafficStatsTask : ITrafficStatsTask
   private readonly Task _task;
 
   public TrafficStatsTask(
-    ILogger<TrafficGeneratorService> logger,
+    ILogger logger,
     IStateChangeObserver stateChangeObserver,
     Action cleanOldTimestamps)
   {
-    _task = Task.Run(async () =>
-    {
-      using var periodicTimer = new PeriodicTimer(TimeSpan.FromSeconds(1));
-      try
+    _task = Task.Run(
+      async () =>
       {
-        while (await periodicTimer.WaitForNextTickAsync(_cancellationTokenSource.Token))
+        using var periodicTimer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+        try
         {
-          try
+          while (await periodicTimer.WaitForNextTickAsync(_cancellationTokenSource.Token))
           {
-            cleanOldTimestamps();
-            await stateChangeObserver.Refresh();
-          }
-          catch (OperationCanceledException)
-          {
-          }
-          catch (Exception ex)
-          {
-            logger.LogError(ex, "Error in stats refresh timer");
+            try
+            {
+              cleanOldTimestamps();
+              await stateChangeObserver.Refresh();
+            }
+            catch (OperationCanceledException)
+            {
+            }
+            catch (Exception ex)
+            {
+              logger.Error(ex, "Error in stats refresh timer");
+            }
           }
         }
-      }
-      catch (OperationCanceledException)
-      {
-      }
-    });
+        catch (OperationCanceledException)
+        {
+        }
+      },
+      _cancellationTokenSource.Token);
   }
 
   public async Task FinishAsync()

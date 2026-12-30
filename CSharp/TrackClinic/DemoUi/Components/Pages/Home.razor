@@ -209,7 +209,7 @@
             <div style="font-size: 1.15rem; font-weight: 600;">
                 Live Request Activity Log <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 400;">(Last @Presenter.RecentLogs.Count requests)</span>
             </div>
-            <button class="btn btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;" @onclick="() => Presenter.ResetStats(this)" disabled="@(Presenter.Stats.IsContinuousRunning || Presenter.IsBatchRunning)">
+            <button class="btn btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;" @onclick="async () => await Presenter.ResetStats(this)" disabled="@(Presenter.Stats.IsContinuousRunning || Presenter.IsBatchRunning)">
                 🔄 Reset Stats & Logs
             </button>
         </div>

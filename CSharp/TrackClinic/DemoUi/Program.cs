@@ -1,10 +1,11 @@
-using DemoUi;
 using DemoUi.Adapters.Configuration;
 using DemoUi.Components;
 using DemoUi.Logic;
 using Microsoft.Extensions.ServiceDiscovery.Http;
 using Serilog;
 using ServiceBuildingBlocks;
+
+namespace DemoUi;
 
 public class Program
 {
@@ -37,7 +38,7 @@ public class Program
       builder.Services.AddSingleton<ServiceLogicRoot>(ctx => new ServiceLogicRoot(
         appConfig,
         ctx.GetRequiredService<IServiceDiscoveryHttpMessageHandlerFactory>(),
-        ctx.GetRequiredService<ILoggerFactory>()));
+        ctx.GetRequiredService<Serilog.ILogger>()));
       builder.Services.AddTransient<HomePagePresenter>(ctx =>
         ctx.GetRequiredService<ServiceLogicRoot>().CreateHomePagePresenter());
 
@@ -62,10 +63,12 @@ public class Program
 
       await app.RunAsync();
     }
+#pragma warning disable S2139 // Exceptions should be either logged or rethrown but not both
     catch (Exception ex) when (ex is not HostAbortedException)
     {
       Log.Fatal(ex, "Application terminated unexpectedly");
       throw;
+#pragma warning restore S2139 // Exceptions should be either logged or rethrown but not both
     }
     finally
     {

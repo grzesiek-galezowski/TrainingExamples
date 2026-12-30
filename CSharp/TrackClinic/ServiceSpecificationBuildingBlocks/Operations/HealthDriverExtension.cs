@@ -33,13 +33,14 @@ public class HealthDriverExtension(
         }
         else
         {
-          TestContext.WriteLine(
-            $"Health check for '{urlSegment}' returned status \"{await healthResponse.GetStatusMessage()}\". Expected: \"{healthyString}\". Retrying...");
+          await TestContext.Out.WriteLineAsync(
+            $"Health check for '{urlSegment}' returned status \"{await healthResponse.GetStatusMessage()}\". Expected: \"{healthyString}\". Retrying...",
+            cts.Token);
         }
       }
       catch (Exception ex)
       {
-        TestContext.WriteLine($"Health check for '{urlSegment}' failed: {ex.Message}. Retrying...");
+        await TestContext.Out.WriteLineAsync($"Health check for '{urlSegment}' failed: {ex.Message}. Retrying...", cts.Token);
       }
     }
   }

@@ -2,13 +2,14 @@ using DemoUi.Adapters.Configuration;
 using DemoUi.Dto;
 using System.Diagnostics;
 using Flurl.Http;
+using ILogger = Serilog.ILogger;
 
 namespace DemoUi.Logic;
 
 public class TrackClinicApiClient(
   IFlurlClient flurlClient,
   AppConfig appConfig,
-  ILogger<TrackClinicApiClient> logger,
+  ILogger logger,
   CachingTokenClient cachingTokenClient,
   DemoUiTelemetry telemetry)
 {
@@ -83,7 +84,7 @@ public class TrackClinicApiClient(
 
       if (!scenarioStepResult.IsSuccess)
       {
-        logger.LogError(
+        logger.Error(
           "Step {StepNumber} {ActionName} failed with status code {StatusCode} for {Url}. Response preview: {ResponsePreview}",
           scenarioStepResult.StepNumber,
           scenarioStepResult.ActionName,
@@ -97,7 +98,7 @@ public class TrackClinicApiClient(
     catch (Exception ex)
     {
       sw.Stop();
-      logger.LogError(
+      logger.Error(
         ex,
         "Failed step {StepNumber} {ActionName} for {Url}",
         scenarioStep.StepNumber,

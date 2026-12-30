@@ -39,7 +39,7 @@ public class GetSongDetailsEndpoint(
       metrics.RecordSongReadDuration(stopwatch.Elapsed);
       stopwatch.Stop();
     }
-      //bug error handling
+    //bug error handling
 
   }
 }

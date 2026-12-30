@@ -13,7 +13,7 @@ public class ServiceLogicRoot : IAsyncDisposable
 
   public ServiceLogicRoot(AppConfig appConfig,
     IServiceDiscoveryHttpMessageHandlerFactory serviceDiscoveryHttpMessageHandlerFactory,
-    ILoggerFactory loggerFactory)
+    Serilog.ILogger logger)
   {
     _httpClient = ClientWithServiceDiscovery(
       appConfig.TrackClinic.BaseUrl,
@@ -22,21 +22,21 @@ public class ServiceLogicRoot : IAsyncDisposable
     var client = new TrackClinicApiClient(
       _httpClient,
       appConfig,
-      loggerFactory.CreateLogger<TrackClinicApiClient>(),
+      logger,
       new CachingTokenClient(new KeycloakTokenClient(), appConfig.Keycloak),
       new DemoUiTelemetry());
     var trafficMetrics = new TrafficMetrics();
     var trafficLogs = new TrafficLogs();
     var trafficGeneratorService = new TrafficGeneratorService(
         client,
-      loggerFactory.CreateLogger<TrafficGeneratorService>(),
+      logger,
       trafficMetrics,
       trafficLogs,
       new ContinuousTrafficTask(
         client,
         trafficMetrics,
         trafficLogs,
-        loggerFactory.CreateLogger<ContinuousTrafficTask>()));
+        logger));
     _trafficGeneratorService = trafficGeneratorService;
   }
 
@@ -46,7 +46,7 @@ public class ServiceLogicRoot : IAsyncDisposable
     IServiceDiscoveryHttpMessageHandlerFactory serviceDiscoveryHandlerFactory)
   {
     var baseUrlString = baseUrl.ToString();
-    var baseUri = new Uri(baseUrlString.EndsWith('/') ? baseUrlString : baseUrlString + "/");
+    var baseUri = new Uri(baseUrlString.EndsWith('/') ? baseUrlString : baseUrlString + '/');
     return new FlurlClient(new HttpClient(serviceDiscoveryHandlerFactory.CreateHandler(new HttpClientHandler()))
     {
       BaseAddress = baseUri,

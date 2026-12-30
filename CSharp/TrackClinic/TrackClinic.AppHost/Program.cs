@@ -22,7 +22,7 @@ public partial class Program
     var trackClinic = CreateTrackClinic(builder, zipkin, keycloak, authority, metadata);
     var demoUi = CreateDemoUi(builder, trackClinic, zipkin, authority, metadata, realm, keycloak);
     var prometheus = CreatePrometheus(builder, trackClinic, demoUi);
-    var grafana = CreateGrafana(builder, prometheus, zipkin);
+    _ = CreateGrafana(builder, prometheus, zipkin);
 
     builder.Build().Run();
   }
@@ -134,14 +134,14 @@ public partial class Program
     const string databaseName = "TrackClinic";
     var mongoPassword = builder.AddParameter("mongodb-password", value: "admin"); // not production use
     var mongodbBuilder = builder.AddMongoDB("mongodb", password: mongoPassword);
-    
+
     if (!builder.Environment.IsDevelopment())
     {
       mongodbBuilder.WithDataVolume();
     }
 
     var mongodb = mongodbBuilder.AddDatabase(databaseName);
-    
+
     var trackClinic = builder.AddDotnetProject(
         "TrackClinicService",
         ResolveAppHostPath("../TrackClinic/TrackClinic.csproj"))

@@ -25,8 +25,10 @@ public class SongDao(MongoClient mongoClient, string databaseName)
   public async Task<Maybe<SongDetailsDto>> ReadSong(string artistName, string songName,
     CancellationToken cancellationToken)
   {
-    return (await _collection.Find(s => s.Artist == artistName && s.Title == songName)
-      .FirstOrDefaultAsync(cancellationToken)).ToMaybe();
+    return (await (await _collection.FindAsync(
+        s => s.Artist == artistName && s.Title == songName,
+        cancellationToken: cancellationToken)
+      ).FirstOrDefaultAsync(cancellationToken)).ToMaybe();
   }
 
   public async Task SaveSong(string artistName, CreateSongProjectRequestData request,

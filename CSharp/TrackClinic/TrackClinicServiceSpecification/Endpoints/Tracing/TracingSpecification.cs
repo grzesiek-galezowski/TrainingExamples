@@ -42,6 +42,6 @@ public class TracingSpecification
 
     // THEN
     await driver.Operations.ShouldHaveCapturedTrace(createSongTraceId, "POST", 201);
-    await driver.Operations.ShouldHaveNotCapturedTraceSoFar(healthCheckTraceId, "GET", 200);
+    await driver.Operations.ShouldHaveNotCapturedTraceSoFar(healthCheckTraceId);
   }
 }

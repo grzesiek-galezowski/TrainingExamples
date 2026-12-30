@@ -1,3 +1,4 @@
+using DemoUi;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
@@ -35,10 +36,10 @@ internal class WebApp : WebApplicationFactory<Program>
     UseKestrel(0); // for Playwright to work, a real HTTP server is needed
   }
 
-  protected override void ConfigureWebApplicationBuilder(IHostApplicationBuilder builder)
+  protected override void ConfigureWebApplicationBuilder(IHostApplicationBuilder hostApplicationBuilder)
   {
-    builder.Configuration.AddInMemoryCollection(_configOverrides);
-    base.ConfigureWebApplicationBuilder(builder);
+    hostApplicationBuilder.Configuration.AddInMemoryCollection(_configOverrides);
+    base.ConfigureWebApplicationBuilder(hostApplicationBuilder);
   }
 
   protected override IHost CreateHost(IHostBuilder builder)

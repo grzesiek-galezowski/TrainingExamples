@@ -83,7 +83,7 @@ public class KeycloakAdminClient(string baseAddress) : IKeycloakAdminClient
   private Url Request(params object[] pathSegments) =>
     _baseAddress.AppendPathSegments(pathSegments);
 
-  private Url TokenRequestForRealm(string realmName) => 
+  private Url TokenRequestForRealm(string realmName) =>
     Request("realms", realmName, "protocol", "openid-connect", "token");
 
   private static object PasswordTokenRequest(string username, string password, string clientId)

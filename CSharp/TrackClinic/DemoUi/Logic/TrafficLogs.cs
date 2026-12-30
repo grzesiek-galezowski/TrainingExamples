@@ -6,7 +6,7 @@ public class TrafficLogs
 {
   private readonly ConcurrentQueue<TrafficLogItem> _logs = new();
   private const int MaxLogCount = 150;
-  
+
   public IReadOnlyList<TrafficLogItem> GetLogItems()
   {
     return [.. _logs];

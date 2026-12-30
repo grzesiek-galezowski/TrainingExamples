@@ -23,11 +23,6 @@ public record SongDetailsDto(
 {
   public static SongDetailsDto Initial(string artistName, string songName)
   {
-    return new SongDetailsDto(
-      artistName,
-      songName,
-      0,
-      ImmutableList<MilestoneDto>.Empty,
-      ImmutableList<TimelineEntryDto>.Empty);
+    return new SongDetailsDto(artistName, songName, 0, [], []);
   }
 }

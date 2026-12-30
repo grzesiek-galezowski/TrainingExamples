@@ -10,7 +10,11 @@ using ServiceSpecificationBuildingBlocks.Zipkin;
 
 namespace TrackClinicServiceSpecification.Automation;
 
-public class OperationsDriverExtension(Lazy<FlurlClient> client, string keycloakRealmName, CancellationToken cancellationToken, IZipkinClient zipkinClient)
+public class OperationsDriverExtension(
+  Lazy<FlurlClient> client,
+  string keycloakRealmName,
+  IZipkinClient zipkinClient,
+  CancellationToken cancellationToken)
 {
   public async Task<OpenApiDocumentResponse> GetOpenApiDocument()
   {
@@ -44,7 +48,7 @@ public class OperationsDriverExtension(Lazy<FlurlClient> client, string keycloak
       span.Tags.ContainsKey("http.response.status_code") && span.Tags["http.response.status_code"] == expectedStatusCode.ToString());
   }
 
-  public async Task ShouldHaveNotCapturedTraceSoFar(ActivityTraceId traceId, string expectedMethod, int expectedStatusCode)
+  public async Task ShouldHaveNotCapturedTraceSoFar(ActivityTraceId traceId)
   {
     var spans = await GetTracesImmediately(traceId, cancellationToken);
     spans.Should().BeEmpty();

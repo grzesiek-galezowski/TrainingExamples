@@ -29,8 +29,8 @@ public class TrackClinicDriver : IAsyncDisposable
   public OperationsDriverExtension Operations => new(
     _client,
     _keycloakRealmName,
-    _cancellationToken,
-    new ZipkinClient(SharedZipkinInstance.GetBaseAddress()));
+    new ZipkinClient(SharedZipkinInstance.GetBaseAddress()),
+    _cancellationToken);
 
   public TrackClinicDriver()
   {

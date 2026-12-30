@@ -32,28 +32,23 @@ public static class HealthChecksConfiguration
   }
 }
 
-public sealed class KeycloakHealthCheck : IHealthCheck
+public sealed class KeycloakHealthCheck(HttpClient httpClient) : IHealthCheck
 {
-  private readonly HttpClient _httpClient;
-
-  public KeycloakHealthCheck(HttpClient httpClient)
-  {
-    _httpClient = httpClient;
-  }
-
   public async Task<HealthCheckResult> CheckHealthAsync(
     HealthCheckContext context,
     CancellationToken cancellationToken = default)
   {
     try
     {
-      var response = await _httpClient.GetAsync(
+      var response = await httpClient.GetAsync(
         "/realms/track-clinic/.well-known/openid-configuration",
         cancellationToken);
 
       if (!response.IsSuccessStatusCode)
+      {
         return HealthCheckResult.Unhealthy(
           $"Discovery endpoint returned {response.StatusCode}");
+      }
 
       return HealthCheckResult.Healthy();
     }

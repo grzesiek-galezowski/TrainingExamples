@@ -16,7 +16,7 @@ public class HealthResponse(IFlurlResponse response, IHealthCheckTestCondition c
   public async Task ShouldBeUnhealthy()
   {
     response.StatusCode.Should().Be(503);
-    new RawTextCondition("Unhealthy").IsSatisfied((await response.GetStringAsync())).Value
+    new RawTextCondition("Unhealthy").IsSatisfied(await response.GetStringAsync()).Value
       .Should().Be(HealthCheckMatchResult.Success);
   }
 

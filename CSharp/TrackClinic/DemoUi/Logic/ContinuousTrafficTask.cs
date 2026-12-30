@@ -1,3 +1,5 @@
+using ILogger = Serilog.ILogger;
+
 namespace DemoUi.Logic;
 
 internal interface IContinuousTrafficTask
@@ -13,14 +15,14 @@ public sealed class ContinuousTrafficTask(
   TrackClinicApiClient client,
   TrafficMetrics trafficMetrics,
   TrafficLogs trafficLogs,
-  ILogger<ContinuousTrafficTask> logger)
+  ILogger logger)
   : IContinuousTrafficTask
 {
   private CancellationTokenSource? _cancellationTokenSource;
   private int _activeConcurrency;
   private Task? _task;
 
-  public bool IsRunning => _cancellationTokenSource != null && !_cancellationTokenSource.IsCancellationRequested;
+  public bool IsRunning => _cancellationTokenSource?.IsCancellationRequested == false;
 
   public async Task StartAsync(int concurrency, int delayBetweenScenariosMs, IStateChangeObserver stateChangeObserver)
   {
@@ -80,9 +82,9 @@ public sealed class ContinuousTrafficTask(
     return _activeConcurrency;
   }
 
-  private Task CreateWorker(int workerId, int delayBetweenScenariosMs, CancellationToken token)
+  private async Task CreateWorker(int workerId, int delayBetweenScenariosMs, CancellationToken token)
   {
-    return Task.Run(
+    await Task.Run(
       async () =>
       {
         while (!token.IsCancellationRequested)
@@ -109,7 +111,7 @@ public sealed class ContinuousTrafficTask(
           }
           catch (Exception ex)
           {
-            logger.LogError(ex, "Continuous worker {WorkerId} encountered an error", workerId);
+            logger.Error(ex, "Continuous worker {WorkerId} encountered an error", workerId);
             try
             {
               await Task.Delay(500, token);

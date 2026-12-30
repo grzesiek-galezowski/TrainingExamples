@@ -38,7 +38,7 @@ public class Program
       builder.Services.AddValidation();
 
       builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-        .AddJwtBearer(options => { AuthorizationConfiguration.ConfigureBearerTokenHandling(options, appConfig); });
+        .AddJwtBearer(options => AuthorizationConfiguration.ConfigureBearerTokenHandling(options, appConfig));
       builder.Services.AddAuthorization(AuthorizationConfiguration.ConfigureRoles);
 
       // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -77,7 +77,7 @@ public class Program
         .Produces(StatusCodes.Status201Created)
         .Produces(StatusCodes.Status400BadRequest)
         .RequireAuthorization(AuthorizationConfiguration.DefaultPolicyName);
-      
+
       app.MapGet(
           "api/v1/artists/{artistName}/songs/{songName}",
           async (HttpContext httpContext, string artistName, string songName) =>

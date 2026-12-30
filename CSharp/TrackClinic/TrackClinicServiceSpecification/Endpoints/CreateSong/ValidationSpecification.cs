@@ -18,7 +18,7 @@ public class ValidationSpecification
     // WHEN
     var response = await driver.RequestCreatingSongProject(
       artistName, Any.Instance<CreateSongRequestDto>());
-    
+
     // THEN
     response.ShouldBeNotFound();
   }
@@ -34,7 +34,7 @@ public class ValidationSpecification
     var response = await driver.RequestCreatingSongProject(
       Any.String(),
       null!);
-    
+
     // THEN
     await response.ShouldBeValidationProblem(ExpectedProblemDetails.BodyIsMissing());
   }
@@ -47,12 +47,12 @@ public class ValidationSpecification
     // GIVEN
     await using var driver = new TrackClinicDriver();
     await driver.Start();
-    
+
     // WHEN
     var response = await driver.RequestCreatingSongProject(
       Any.String(),
-      new CreateSongRequestDto(songTitle!));
-    
+      new CreateSongRequestDto(songTitle));
+
     // THEN
     await response.ShouldBeValidationProblem(ExpectedProblemDetails.InvalidSongTitle(expectedMessage));
   }

@@ -1,3 +1,4 @@
+using AwesomeAssertions;
 using LoadSurge.Models;
 using LoadSurge.Runner;
 using TrackClinic.EndpointHandlers;
@@ -39,9 +40,9 @@ public class BasicLoadTests
 
     var result = await LoadRunner.Run(executionPlan);
 
-    Assert.That(result.Total, Is.GreaterThanOrEqualTo(20));
-    Assert.That(result.Success, Is.EqualTo(result.Total));
-    Assert.That(result.Failure, Is.EqualTo(0));
+    result.Total.Should().BeGreaterThanOrEqualTo(20);
+    result.Success.Should().Be(result.Total);
+    result.Failure.Should().Be(0);
 
     Print(result);
   }
@@ -80,9 +81,9 @@ public class BasicLoadTests
 
     var result = await LoadRunner.Run(executionPlan);
 
-    Assert.That(result.Total, Is.GreaterThanOrEqualTo(10));
-    Assert.That(result.Success, Is.EqualTo(result.Total));
-    Assert.That(result.Failure, Is.EqualTo(0));
+    result.Total.Should().BeGreaterThanOrEqualTo(10);
+    result.Success.Should().Be(result.Total);
+    result.Failure.Should().Be(0);
 
     Print(result);
   }

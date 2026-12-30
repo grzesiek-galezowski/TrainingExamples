@@ -72,15 +72,18 @@ public class HomePagePresenter(TrafficGeneratorService trafficService) : IDispos
     await trafficService.StopContinuous(observer);
   }
 
-  public void ResetStats(IStateChangeObserver observer)
+  public async Task ResetStats(IStateChangeObserver observer)
   {
     LastSingleResult = null;
-    trafficService.ResetStats(observer);
+    await trafficService.ResetStats(observer);
   }
 
   public string GetSuccessRate()
   {
-    if (Stats.TotalRequests == 0) return "100";
+    if (Stats.TotalRequests == 0)
+    {
+      return "100";
+    }
     var rate = (double)Stats.SuccessfulRequests / Stats.TotalRequests * 100.0;
     return rate.ToString("F1", CultureInfo.InvariantCulture);
   }

@@ -12,8 +12,8 @@
     <File Path="grafana/provisioning/datasources/datasources.yml" />
     <File Path="prometheus.yml" />
     <File Path="README.md" />
+    <Project Path="DemoUi/DemoUi.csproj" />
   </Folder>
-  <Project Path="DemoUi/DemoUi.csproj" />
   <Project Path="DemoUiServiceSpecification/DemoUiServiceSpecification.csproj" />
   <Project Path="TrackClinic.AppHostSpecification/TrackClinic.AppHostSpecification.csproj" />
   <Project Path="TrackClinic.AppHost/TrackClinic.AppHost.csproj" />

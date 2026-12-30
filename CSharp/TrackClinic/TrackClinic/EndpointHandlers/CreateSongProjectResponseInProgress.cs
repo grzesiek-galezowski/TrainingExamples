@@ -16,10 +16,9 @@ public class CreateSongProjectResponseInProgress(HttpContext httpContext, TrackC
     metrics.RecordSongProjectStorageFailed(); //bug error handling (SimulateMongoDbFailure)
     logger.Error(exception, "Failed to save song project");
     await TypedResults.Problem(
+      detail: "An error occurred while accessing the database. Please try again later.",
       statusCode: StatusCodes.Status503ServiceUnavailable,
-      title: "Database Error",
-      detail: "An error occurred while accessing the database. Please try again later."
-    ).ExecuteAsync(httpContext);
+      title: "Database Error").ExecuteAsync(httpContext);
   }
 
   public async Task SongProjectAlreadyExists(string title, string artistName)
@@ -30,10 +29,9 @@ public class CreateSongProjectResponseInProgress(HttpContext httpContext, TrackC
       artistName,
       title);
     await TypedResults.Problem(
+        detail: $"A song project with the title '{title}' already exists for artist '{artistName}'.",
         statusCode: StatusCodes.Status409Conflict,
-        title: "Song Project Already Exists",
-        detail: $"A song project with the title '{title}' already exists for artist '{artistName}'."
-      )
+        title: "Song Project Already Exists")
       .ExecuteAsync(httpContext);
   }
 }

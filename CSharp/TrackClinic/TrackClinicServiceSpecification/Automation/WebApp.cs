@@ -25,10 +25,10 @@ internal class WebApp(string databaseName, string keycloakRealmName) : WebApplic
     ["OpenTelemetry:ScheduledDelayMilliseconds"] = "100"
   };
 
-  protected override void ConfigureWebApplicationBuilder(IHostApplicationBuilder builder)
+  protected override void ConfigureWebApplicationBuilder(IHostApplicationBuilder hostApplicationBuilder)
   {
-    builder.Configuration.AddInMemoryCollection(_configOverrides);
-    base.ConfigureWebApplicationBuilder(builder);
+    hostApplicationBuilder.Configuration.AddInMemoryCollection(_configOverrides);
+    base.ConfigureWebApplicationBuilder(hostApplicationBuilder);
   }
 
   protected override void ConfigureWebHost(IWebHostBuilder builder)
