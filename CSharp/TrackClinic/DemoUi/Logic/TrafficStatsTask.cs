@@ -2,12 +2,7 @@ using ILogger = Serilog.ILogger;
 
 namespace DemoUi.Logic;
 
-internal interface ITrafficStatsTask
-{
-  Task FinishAsync();
-}
-
-internal sealed class TrafficStatsTask : ITrafficStatsTask
+internal sealed class TrafficStatsTask
 {
   private readonly CancellationTokenSource _cancellationTokenSource = new();
   private readonly Task _task;

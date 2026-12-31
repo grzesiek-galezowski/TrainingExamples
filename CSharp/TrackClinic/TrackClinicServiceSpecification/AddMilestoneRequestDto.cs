@@ -1,3 +1,5 @@
-﻿namespace TrackClinicServiceSpecification;
+﻿using System.Collections.Immutable;
 
-public record AddMilestoneRequestDto(string Title, List<string> ActivityNames);
+namespace TrackClinicServiceSpecification;
+
+public record AddMilestoneRequestDto(string Title, ImmutableList<string> ActivityNames);

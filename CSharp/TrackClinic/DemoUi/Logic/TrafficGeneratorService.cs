@@ -12,7 +12,7 @@ public class TrafficGeneratorService(
 {
   // RPS calculation
   private readonly IContinuousTrafficTask _continuousTask = continuousTrafficTask;
-  private ITrafficStatsTask? _statsTask;
+  private TrafficStatsTask? _statsTask;
 
   public IReadOnlyList<TrafficLogItem> RecentLogs => trafficLogs.GetLogItems();
 

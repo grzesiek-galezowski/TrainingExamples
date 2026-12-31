@@ -112,14 +112,7 @@ public sealed class ContinuousTrafficTask(
           catch (Exception ex)
           {
             logger.Error(ex, "Continuous worker {WorkerId} encountered an error", workerId);
-            try
-            {
-              await Task.Delay(500, token);
-            }
-            catch
-            {
-              break;
-            }
+            await Task.Delay(500, token);
           }
         }
       },
