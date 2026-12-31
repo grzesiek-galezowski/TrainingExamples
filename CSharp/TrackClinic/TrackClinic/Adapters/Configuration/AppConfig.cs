@@ -30,22 +30,16 @@ public record AppConfig
 
   private void Assert()
   {
-    ArgumentNullException.ThrowIfNull(Logging);
-    ArgumentNullException.ThrowIfNull(DatabaseInfo);
+    ConfigOptionNullException.ThrowIfNull(Logging);
+    ConfigOptionNullException.ThrowIfNull(DatabaseInfo);
     ArgumentException.ThrowIfNullOrWhiteSpace(DatabaseInfo.ConnectionString);
-    ArgumentNullException.ThrowIfNull(Keycloak);
+    ConfigOptionNullException.ThrowIfNull(Keycloak);
     Keycloak.Validate();
-    ArgumentNullException.ThrowIfNull(OpenTelemetry);
-    ArgumentNullException.ThrowIfNull(OpenTelemetry.Endpoint);
-    if (!OpenTelemetry.Endpoint.IsAbsoluteUri)
-    {
-      throw new ArgumentException("Endpoint must be an absolute URI", nameof(OpenTelemetry.Endpoint));
-    }
-    if (OpenTelemetry.ScheduledDelayMilliseconds is <= 0)
-    {
-      throw new ArgumentOutOfRangeException(
-        nameof(OpenTelemetry.ScheduledDelayMilliseconds),
-        "ScheduledDelayMilliseconds must be greater than 0");
-    }
+    ConfigOptionNullException.ThrowIfNull(OpenTelemetry);
+    ConfigOptionNullException.ThrowIfNull(OpenTelemetry.Endpoint);
+    ConfigOptionNotAbsoluteUriException.ThrowIfNotAbsolute(OpenTelemetry.Endpoint, nameof(OpenTelemetry.Endpoint));
+    ConfigOptionOutOfRangeException.ThrowIfNotGreaterThanZero(
+      OpenTelemetry.ScheduledDelayMilliseconds,
+      nameof(OpenTelemetry.ScheduledDelayMilliseconds));
   }
 }

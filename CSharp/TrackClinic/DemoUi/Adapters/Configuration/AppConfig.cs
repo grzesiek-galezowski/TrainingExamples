@@ -31,27 +31,18 @@ public record AppConfig
 
   public void Assert()
   {
-    ArgumentNullException.ThrowIfNull(Logging);
-    ArgumentNullException.ThrowIfNull(OpenTelemetry);
+    ConfigOptionNullException.ThrowIfNull(Logging);
+    ConfigOptionNullException.ThrowIfNull(OpenTelemetry);
     OpenTelemetry.Validate();
-    ArgumentNullException.ThrowIfNull(TrackClinic);
-    ArgumentNullException.ThrowIfNull(TrackClinic.BaseUrl);
-    ArgumentNullException.ThrowIfNull(Keycloak);
+    ConfigOptionNullException.ThrowIfNull(TrackClinic);
+    ConfigOptionNullException.ThrowIfNull(TrackClinic.BaseUrl);
+    ConfigOptionNullException.ThrowIfNull(Keycloak);
     Keycloak.Validate();
-    if (!TrackClinic.BaseUrl.IsAbsoluteUri)
-    {
-      throw new ArgumentException("BaseUrl must be an absolute URI", nameof(TrackClinic.BaseUrl));
-    }
-    ArgumentNullException.ThrowIfNull(OpenTelemetry.Endpoint);
-    if (!OpenTelemetry.Endpoint.IsAbsoluteUri)
-    {
-      throw new ArgumentException("Endpoint must be an absolute URI", nameof(OpenTelemetry.Endpoint));
-    }
-    if (OpenTelemetry.ScheduledDelayMilliseconds is <= 0)
-    {
-      throw new ArgumentOutOfRangeException(
-        nameof(OpenTelemetry.ScheduledDelayMilliseconds),
-        "ScheduledDelayMilliseconds must be greater than 0");
-    }
+    ConfigOptionNotAbsoluteUriException.ThrowIfNotAbsolute(TrackClinic.BaseUrl, nameof(TrackClinic.BaseUrl));
+    ConfigOptionNullException.ThrowIfNull(OpenTelemetry.Endpoint);
+    ConfigOptionNotAbsoluteUriException.ThrowIfNotAbsolute(OpenTelemetry.Endpoint, nameof(OpenTelemetry.Endpoint));
+    ConfigOptionOutOfRangeException.ThrowIfNotGreaterThanZero(
+      OpenTelemetry.ScheduledDelayMilliseconds,
+      nameof(OpenTelemetry.ScheduledDelayMilliseconds));
   }
 }

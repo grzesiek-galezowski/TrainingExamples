@@ -10,6 +10,6 @@ public record OpenTelemetryConfig
 
   public void Validate()
   {
-    ArgumentNullException.ThrowIfNull(Endpoint);
+    ConfigOptionNullException.ThrowIfNull(Endpoint);
   }
 }

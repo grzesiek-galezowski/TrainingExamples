@@ -1,3 +1,5 @@
+using ServiceBuildingBlocks;
+
 namespace DemoUi.Adapters.Configuration;
 
 public record KeycloakConfig
@@ -7,7 +9,7 @@ public record KeycloakConfig
 
   public void Validate()
   {
-    ArgumentNullException.ThrowIfNull(Authority);
-    ArgumentNullException.ThrowIfNull(MetadataAddress);
+    ConfigOptionNullException.ThrowIfNull(Authority);
+    ConfigOptionNullException.ThrowIfNull(MetadataAddress);
   }
 }
