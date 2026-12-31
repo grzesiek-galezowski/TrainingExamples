@@ -1,3 +1,4 @@
+using Core.NullableReferenceTypesExtensions;
 using Microsoft.Playwright;
 
 namespace ServiceSpecificationBuildingBlocks.Browser;
@@ -17,9 +18,9 @@ public class HomePageObject(IPage page, string pageAddress)
     await page.WaitForSelectorAsync("text=Get Song 2");
   }
 
-  public Task ClickRunSingleScenario()
+  public async Task ClickRunSingleScenario()
   {
-    return page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Run Single Scenario" }).ClickAsync();
+    await page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Run Single Scenario" }).ClickAsync();
   }
 
   public async Task<string> RunBatchScenario(int scenarioCount)

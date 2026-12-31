@@ -32,7 +32,7 @@ public record AppConfig
   {
     ConfigOptionNullException.ThrowIfNull(Logging);
     ConfigOptionNullException.ThrowIfNull(DatabaseInfo);
-    ArgumentException.ThrowIfNullOrWhiteSpace(DatabaseInfo.ConnectionString);
+    ConfigOptionNullOrWhiteSpaceException.ThrowIfNullOrWhiteSpace(DatabaseInfo.ConnectionString);
     ConfigOptionNullException.ThrowIfNull(Keycloak);
     Keycloak.Validate();
     ConfigOptionNullException.ThrowIfNull(OpenTelemetry);

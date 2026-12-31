@@ -62,6 +62,7 @@ public class DemoUiDriver : IAsyncDisposable
     _trackClinicMock.Dispose();
     _testCaseCancellationTokenSource.Dispose();
     _activityListener.Dispose();
+    _inMemorySink.Dispose();
   }
 
   public async Task Start()

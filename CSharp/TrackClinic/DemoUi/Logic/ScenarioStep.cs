@@ -69,6 +69,7 @@ public sealed class ScenarioStep(
     string token,
     CancellationToken cancellationToken)
   {
+    var jsonContent = content is null ? null : JsonContent.Create(content);
     return await flurlClient
       .Request(RelativeUrl.TrimStart('/'))
       .WithTimeout(timeout)
@@ -76,7 +77,7 @@ public sealed class ScenarioStep(
       .WithOAuthBearerToken(token)
       .SendAsync(
         Method,
-        content is null ? null : JsonContent.Create(content),
+        jsonContent,
         cancellationToken: cancellationToken);
   }
 }

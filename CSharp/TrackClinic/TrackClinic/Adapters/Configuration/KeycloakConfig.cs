@@ -1,3 +1,5 @@
+using ServiceBuildingBlocks;
+
 namespace TrackClinic.Adapters.Configuration;
 
 public record KeycloakConfig
@@ -9,8 +11,8 @@ public record KeycloakConfig
 
   public void Validate()
   {
-    ArgumentException.ThrowIfNullOrWhiteSpace(Authority);
-    ArgumentException.ThrowIfNullOrWhiteSpace(MetadataAddress);
+    ConfigOptionNullOrWhiteSpaceException.ThrowIfNullOrWhiteSpace(Authority);
+    ConfigOptionNullOrWhiteSpaceException.ThrowIfNullOrWhiteSpace(MetadataAddress);
   }
 
 }
