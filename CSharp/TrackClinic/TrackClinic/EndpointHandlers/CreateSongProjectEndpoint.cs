@@ -22,17 +22,17 @@ public class CreateSongProjectEndpoint(
     });
   }
 
-  private Task RejectRequestWith(IResult result)
+  private async Task RejectRequestWith(IResult result)
   {
     //bug test Activity attaching to the parent
     metrics.RecordSongProjectValidationRejected();
-    return result.ExecuteAsync(httpContext);
+    await result.ExecuteAsync(httpContext);
   }
 
-  private Task Save(CreateSongProjectRequestData requestData, CancellationToken cancellationToken)
+  private async Task Save(CreateSongProjectRequestData requestData, CancellationToken cancellationToken)
   {
     var responseInProgress = new CreateSongProjectResponseInProgress(httpContext, metrics, logger);
-    return trackClinicCommandFactory
+    await trackClinicCommandFactory
       .CreateSaveSongProjectCommand(artistName, requestData, responseInProgress)
       .Execute(cancellationToken);
   }
