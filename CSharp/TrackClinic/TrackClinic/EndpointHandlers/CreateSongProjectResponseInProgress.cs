@@ -8,7 +8,7 @@ public class CreateSongProjectResponseInProgress(HttpContext httpContext, TrackC
   {
     metrics.RecordSongProjectCreated();
     logger.Information("Created song project for {ArtistName}: {SongTitle}", artistName, requestTitle);
-    await Results.Created(new Uri($"/api/v1/artists/{artistName}/songs/{requestTitle}"), null).ExecuteAsync(httpContext);
+    await Results.Created($"/api/v1/artists/{artistName}/songs/{requestTitle}", null).ExecuteAsync(httpContext);
   }
 
   public async Task SavingSongProjectFailed(Exception exception)

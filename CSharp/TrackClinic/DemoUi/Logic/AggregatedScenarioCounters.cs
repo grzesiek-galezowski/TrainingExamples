@@ -2,6 +2,7 @@ namespace DemoUi.Logic;
 
 public class AggregatedScenarioCounters
 {
+  private readonly Lock _gate = new();
   private long _totalScenarios;
   private long _successfulScenarios;
   private long _failedScenarios;
@@ -12,53 +13,59 @@ public class AggregatedScenarioCounters
 
   public void RecordScenario(bool success)
   {
-    Interlocked.Increment(ref _totalScenarios);
-    if (success)
+    lock (_gate)
     {
-      Interlocked.Increment(ref _successfulScenarios);
-    }
-    else
-    {
-      Interlocked.Increment(ref _failedScenarios);
+      _totalScenarios++;
+      if (success)
+      {
+        _successfulScenarios++;
+      }
+      else
+      {
+        _failedScenarios++;
+      }
     }
   }
 
   public void RecordRequest(bool success, long elapsedMilliseconds)
   {
-    Interlocked.Increment(ref _totalRequests);
-    if (success)
+    lock (_gate)
     {
-      Interlocked.Increment(ref _successfulRequests);
-    }
-    else
-    {
-      Interlocked.Increment(ref _failedRequests);
-    }
+      _totalRequests++;
+      if (success)
+      {
+        _successfulRequests++;
+      }
+      else
+      {
+        _failedRequests++;
+      }
 
-    Interlocked.Add(ref _totalLatencyMs, elapsedMilliseconds);
+      _totalLatencyMs += elapsedMilliseconds;
+    }
   }
 
   public void Reset()
   {
-    Interlocked.Exchange(ref _totalScenarios, 0);
-    Interlocked.Exchange(ref _successfulScenarios, 0);
-    Interlocked.Exchange(ref _failedScenarios, 0);
-    Interlocked.Exchange(ref _totalRequests, 0);
-    Interlocked.Exchange(ref _successfulRequests, 0);
-    Interlocked.Exchange(ref _failedRequests, 0);
-    Interlocked.Exchange(ref _totalLatencyMs, 0);
+    lock (_gate)
+    {
+      _totalScenarios = 0;
+      _successfulScenarios = 0;
+      _failedScenarios = 0;
+      _totalRequests = 0;
+      _successfulRequests = 0;
+      _failedRequests = 0;
+      _totalLatencyMs = 0;
+    }
   }
 
-  public (long TotalRequests, long TotalLatencyMs) ReadRequestsAndLatency()
+  public (long TotalScenarios, long SuccessfulScenarios, long FailedScenarios, long TotalRequests,
+    long SuccessfulRequests, long FailedRequests, long TotalLatencyMs) ReadSnapshot()
   {
-    var totalReq = Interlocked.Read(ref _totalRequests);
-    var totalLat = Interlocked.Read(ref _totalLatencyMs);
-    return (totalReq, totalLat);
+    lock (_gate)
+    {
+      return (_totalScenarios, _successfulScenarios, _failedScenarios, _totalRequests,
+        _successfulRequests, _failedRequests, _totalLatencyMs);
+    }
   }
-
-  public long ReadTotalScenarios() => Interlocked.Read(ref _totalScenarios);
-  public long ReadSuccessfulScenarios() => Interlocked.Read(ref _successfulScenarios);
-  public long ReadFailedScenarios() => Interlocked.Read(ref _failedScenarios);
-  public long ReadSuccessfulRequests() => Interlocked.Read(ref _successfulRequests);
-  public long ReadFailedRequests() => Interlocked.Read(ref _failedRequests);
 }

@@ -35,32 +35,33 @@ public sealed class ContinuousTrafficTask(
     _activeConcurrency = concurrency;
     var token = _cancellationTokenSource.Token;
 
-    _task = Task.Run(
-      async () =>
-      {
-        var workers = new List<Task>();
-        for (var workerId = 0; workerId < concurrency; workerId++)
-        {
-          workers.Add(CreateWorker(workerId, delayBetweenScenariosMs, token));
-        }
-
-        try
-        {
-          await Task.WhenAll(workers);
-        }
-        catch (OperationCanceledException)
-        {
-          // No action needed; this is expected when the task is canceled.
-        }
-        finally
-        {
-          _activeConcurrency = 0;
-          await stateChangeObserver.Refresh();
-        }
-      },
-      token);
+    _task = RunWorkers(concurrency, delayBetweenScenariosMs, token, stateChangeObserver);
 
     await stateChangeObserver.Refresh();
+  }
+
+  private async Task RunWorkers(int concurrency, int delayBetweenScenariosMs, CancellationToken token,
+    IStateChangeObserver stateChangeObserver)
+  {
+    var workers = new List<Task>();
+    for (var workerId = 0; workerId < concurrency; workerId++)
+    {
+      workers.Add(CreateWorker(workerId, delayBetweenScenariosMs, token));
+    }
+
+    try
+    {
+      await Task.WhenAll(workers);
+    }
+    catch (OperationCanceledException)
+    {
+      // No action needed; this is expected when the task is canceled.
+    }
+    finally
+    {
+      _activeConcurrency = 0;
+      await stateChangeObserver.Refresh();
+    }
   }
 
   public async Task StopAsync(IStateChangeObserver stateChangeObserver)
@@ -85,39 +86,34 @@ public sealed class ContinuousTrafficTask(
 
   private async Task CreateWorker(int workerId, int delayBetweenScenariosMs, CancellationToken token)
   {
-    await Task.Run(
-      async () =>
+    while (!token.IsCancellationRequested)
+    {
+      try
       {
-        while (!token.IsCancellationRequested)
+        var preset = SeededScenarioPreset.CreateRandomInstanceWithConsistentId();
+        var result = await client.ExecuteScenarioAsync(
+          preset.Artist,
+          preset.Song1,
+          preset.Song2,
+          token);
+
+        trafficMetrics.RecordScenarioResult(trafficLogs, result);
+
+        if (delayBetweenScenariosMs > 0)
         {
-          try
-          {
-            var preset = SeededScenarioPreset.CreateRandomInstanceWithConsistentId();
-            var result = await client.ExecuteScenarioAsync(
-              preset.Artist,
-              preset.Song1,
-              preset.Song2,
-              token);
-
-            trafficMetrics.RecordScenarioResult(trafficLogs, result);
-
-            if (delayBetweenScenariosMs > 0)
-            {
-              await Task.Delay(delayBetweenScenariosMs, token);
-            }
-          }
-          catch (OperationCanceledException)
-          {
-            break;
-          }
-          catch (Exception ex)
-          {
-            logger.Error(ex, "Continuous worker {WorkerId} encountered an error", workerId);
-            await Task.Delay(500, token);
-          }
+          await Task.Delay(delayBetweenScenariosMs, token);
         }
-      },
-      token);
+      }
+      catch (OperationCanceledException)
+      {
+        break;
+      }
+      catch (Exception ex)
+      {
+        logger.Error(ex, "Continuous worker {WorkerId} encountered an error", workerId);
+        await Task.Delay(500, token);
+      }
+    }
   }
 
 }

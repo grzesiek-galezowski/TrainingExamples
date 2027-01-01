@@ -47,17 +47,19 @@ public class TrafficMetrics
 
   public TrafficStats CreateTrafficStats(bool continuousTaskIsRunning, int activeConcurrency)
   {
-    var (totalReq, totalLat) = _aggregatedScenarioCounters.ReadRequestsAndLatency();
-    var avgLatency = totalReq > 0 ? (double)totalLat / totalReq : 0.0;
+    var counters = _aggregatedScenarioCounters.ReadSnapshot();
+    var avgLatency = counters.TotalRequests > 0
+      ? (double)counters.TotalLatencyMs / counters.TotalRequests
+      : 0.0;
 
     return new TrafficStats
     {
-      TotalScenarios = _aggregatedScenarioCounters.ReadTotalScenarios(),
-      SuccessfulScenarios = _aggregatedScenarioCounters.ReadSuccessfulScenarios(),
-      FailedScenarios = _aggregatedScenarioCounters.ReadFailedScenarios(),
-      TotalRequests = totalReq,
-      SuccessfulRequests = _aggregatedScenarioCounters.ReadSuccessfulRequests(),
-      FailedRequests = _aggregatedScenarioCounters.ReadFailedRequests(),
+      TotalScenarios = counters.TotalScenarios,
+      SuccessfulScenarios = counters.SuccessfulScenarios,
+      FailedScenarios = counters.FailedScenarios,
+      TotalRequests = counters.TotalRequests,
+      SuccessfulRequests = counters.SuccessfulRequests,
+      FailedRequests = counters.FailedRequests,
       CurrentRps = CalculateCurrentRps(),
       AverageLatencyMs = Math.Round(avgLatency, 1),
       IsContinuousRunning = continuousTaskIsRunning,
