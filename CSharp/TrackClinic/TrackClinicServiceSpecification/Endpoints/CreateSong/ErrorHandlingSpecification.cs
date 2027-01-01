@@ -11,7 +11,7 @@ internal class ErrorHandlingSpecification
   {
     //bug finish this test
     //GIVEN
-    var driver = new TrackClinicDriver();
+    await using var driver = new TrackClinicDriver();
     await driver.Start();
     driver.SimulateMongoFailure();
 
