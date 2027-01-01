@@ -2,7 +2,7 @@ using ILogger = Serilog.ILogger;
 
 namespace DemoUi.Logic;
 
-internal interface IContinuousTrafficTask
+public interface IContinuousTrafficTask
 {
   bool IsRunning { get; }
   Task StartAsync(int concurrency, int delayBetweenScenariosMs, IStateChangeObserver stateChangeObserver);
@@ -50,6 +50,7 @@ public sealed class ContinuousTrafficTask(
         }
         catch (OperationCanceledException)
         {
+          // No action needed; this is expected when the task is canceled.
         }
         finally
         {

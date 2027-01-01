@@ -27,6 +27,7 @@ internal sealed class TrafficStatsTask
             }
             catch (OperationCanceledException)
             {
+              // No action needed; this is expected when the task is canceled.
             }
             catch (Exception ex)
             {
@@ -36,6 +37,7 @@ internal sealed class TrafficStatsTask
         }
         catch (OperationCanceledException)
         {
+          // No action needed; this is expected when the task is canceled.
         }
       },
       _cancellationTokenSource.Token);
